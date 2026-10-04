@@ -272,3 +272,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
 
 /* ---------- หน้าบังคับเปลี่ยนรหัสผ่านครั้งแรก ---------- */
 .note-forced{border-left-color:var(--warn)!important;background:var(--warn-wash)!important}
+
+/* ฝังใน SNP Portal (?embed=1) — portal มีเมนูของตัวเอง จึงซ่อนเมนูซ้าย แถบบนมือถือ และแถบล่าง */
+.shell.embed{grid-template-columns:minmax(0,1fr)}
+.shell.embed .side,.shell.embed .mtop,.shell.embed .tabbar{display:none}
+.shell.embed .page{padding-bottom:1.4rem}

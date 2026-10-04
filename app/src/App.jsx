@@ -19,6 +19,12 @@ const NAV = {
   supplier: [['list', 'ประกาศประมูล', ICON.list], ['mybids', 'ราคาของฉัน', ICON.tag]],
 }
 
+// เปิดจาก SNP Portal: ?view=tenders เปิดตรงไปหน้าประกาศประมูล · &embed=1 ซ่อนเมนู/แถบบน/แถบล่าง
+// (แสดงอยู่ใน iframe ของ portal ซึ่งมีเมนูของตัวเองแล้ว) — portal ฝังได้เพราะ public/_headers อนุญาตโดเมนไว้
+const PARAMS = new URLSearchParams(window.location.search)
+const EMBED = PARAMS.get('embed') === '1'
+const START_VIEW = { tenders: 'list' }[PARAMS.get('view')] ?? PARAMS.get('view')
+
 export default function App() {
   const [profile, setProfile] = useState(undefined)   // undefined = กำลังตรวจ session
   const [recovery, setRecovery] = useState(false)     // มาจากลิงก์ตั้งรหัสใหม่ในอีเมล
@@ -62,7 +68,8 @@ export default function App() {
 
 function Shell({ profile }) {
   const isBuyer = profile.role === 'buyer'
-  const [view, setView] = useState(isBuyer ? 'dash' : 'list')
+  const [view, setView] = useState(() =>
+    NAV[profile.role].some(([v]) => v === START_VIEW) ? START_VIEW : (isBuyer ? 'dash' : 'list'))
   const [tenderId, setTenderId] = useState(null)
   const [tenders, setTenders] = useState([])
   const [sheet, setSheet] = useState(null)
@@ -109,7 +116,7 @@ function Shell({ profile }) {
   }
 
   return (
-    <div className="shell">
+    <div className={EMBED ? 'shell embed' : 'shell'}>
       <aside className="side">
         <div className="brand">
           <img className="logo" src="/cjx-logo.png" alt="CJx" />

@@ -1,0 +1,2 @@
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://snp-portal-cjx.firebaseapp.com https://snp-portal-cjx.web.app
