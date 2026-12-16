@@ -60,7 +60,7 @@ export default function TenderList({ tenders, profile, onOpen, onCreate }) {
               toast('ดาวน์โหลดแล้ว', `รายการประมูลทั้งหมด.csv — ${tenders.length} รายการ`, 'good')
             }}>ดาวน์โหลด CSV</button>
           )}
-          {isBuyer && <GlassButton size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]" icon={ICON.plus} iconPosition="start" onClick={onCreate}>สร้างประกาศ</GlassButton>}
+          {isBuyer && <span className="glass-stage glass-halo"><GlassButton size="md" tint={0.3} icon={ICON.plus} iconPosition="start" onClick={onCreate}>สร้างประกาศ</GlassButton></span>}
         </div>
       </div>
 

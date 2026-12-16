@@ -63,9 +63,11 @@ export default function Login() {
             <b>ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว</b><br />ตรวจอีเมล {email} แล้วกดลิงก์ในนั้น (ตรวจกล่อง junk ด้วย)
           </div>}
 
-          <GlassButton type="submit" size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)] w-full" disabled={busy}>
-            {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
-          </GlassButton>
+          <div className="glass-stage glass-halo block">
+            <GlassButton type="submit" size="md" tint={0.3} className="w-full" disabled={busy}>
+              {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
+            </GlassButton>
+          </div>
           <button className="btn block" type="button" onClick={onForgot} disabled={busy}>ลืมรหัสผ่าน</button>
           <p className="dim">
             ยังไม่ได้รับบัญชี ติดต่อฝ่ายจัดซื้อ procurement@cjmart.co.th

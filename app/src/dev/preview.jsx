@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import '../index.css'
 import BidForm from '../components/BidForm.jsx'
 import Board from '../components/Board.jsx'
+import Login from '../components/Login.jsx'
+import TenderList from '../components/TenderList.jsx'
 import { Toasts } from '../components/bits.jsx'
 
 const ME = 'sup-me', A = 'sup-a', B = 'sup-b'
@@ -37,6 +39,10 @@ createRoot(document.getElementById('root')).render(
       <BidForm t={t} profile={profile} onDone={() => {}} />
       <Board t={t} profile={profile} />
     </div>
+    <h1 style={{ marginTop: '2rem' }}>หัวรายการประกาศ · ฝ่ายจัดซื้อ</h1>
+    <TenderList tenders={[t]} profile={{ ...profile, role: 'buyer', supplier_id: null }} onOpen={() => {}} onCreate={() => {}} />
+    <h1 style={{ marginTop: '2rem' }}>หน้าล็อกอิน</h1>
+    <Login />
     <Toasts />
   </div>
 )

@@ -80,10 +80,10 @@ export default function ChangePassword({ mode = 'sheet', profile, onDone, onClos
             <span className="dim" style={{ color: 'var(--crit)' }}>ยังไม่ตรงกับรหัสใหม่</span>}
         </label>
       </div>
-      <footer style={{ padding: '.75rem 1rem', borderTop: '1px solid var(--line)', display: 'flex', gap: '.6rem', justifyContent: 'flex-end' }}>
+      <footer className="glass-stage" style={{ padding: '.75rem 1rem', borderTop: '1px solid var(--line)', display: 'flex', gap: '.6rem', justifyContent: 'flex-end' }}>
         {!forced && !recovery && <button type="button" className="btn" onClick={onClose}>ยกเลิก</button>}
         {forced && <button type="button" className="btn" onClick={() => signOut()}>ออกจากระบบ</button>}
-        <GlassButton type="submit" size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]" disabled={busy || !ready}>
+        <GlassButton type="submit" size="md" tint={0.3} disabled={busy || !ready}>
           {busy ? 'กำลังบันทึก…' : 'บันทึกรหัสผ่านใหม่'}
         </GlassButton>
       </footer>
