@@ -304,7 +304,11 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
   --glass-hi:inset 0 1px 0 rgba(255,255,255,.75);
   --glass-shadow:0 10px 34px -12px rgba(30,45,110,.28);
   --glass-blur:blur(22px) saturate(165%);
-  --field-bg:rgba(255,255,255,.72);
+  --field-bg:rgba(255,255,255,.46);
+  --sheet-bg:rgba(255,255,255,.40);
+  --sheet-bar:rgba(255,255,255,.50);
+  --pick-on:rgba(59,91,219,.16);
+  --item-bg:rgba(255,255,255,.22);
   --field-edge:rgba(90,110,160,.30);
 }
 @media (prefers-color-scheme: dark){
@@ -317,6 +321,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
     --glass-bg:rgba(18,25,44,.55); --glass-bg-strong:rgba(18,25,44,.72);
     --glass-edge:rgba(255,255,255,.12); --glass-hi:inset 0 1px 0 rgba(255,255,255,.08);
     --glass-shadow:0 12px 36px -12px rgba(0,0,0,.6); --field-bg:rgba(255,255,255,.07); --field-edge:rgba(255,255,255,.18);
+    --sheet-bg:rgba(18,25,44,.45); --sheet-bar:rgba(18,25,44,.55); --pick-on:rgba(110,140,255,.20); --item-bg:rgba(255,255,255,.05);
   }
 }
 body{background:var(--scene-photo) center/cover fixed, var(--scene);background-attachment:fixed;min-height:100vh}
@@ -328,7 +333,15 @@ body{background:var(--scene-photo) center/cover fixed, var(--scene);background-a
   box-shadow:var(--glass-hi),var(--glass-shadow)}
 .card > header,.sheet > header,.sheet > footer{border-color:var(--glass-edge)}
 .sheet > header,.sheet > footer{background:var(--glass-bg-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-.sheet{background:var(--glass-bg-strong)}
+.sheet{background:var(--sheet-bg);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+.sheet > header,.sheet > footer{background:var(--sheet-bar)}
+/* พื้นหลังหลังป๊อปอัป: มืดลงนิดเดียว ให้กระจกยังเห็นสีด้านหลัง */
+.scrim{background:rgba(15,25,60,.18)}
+/* การ์ดตัวเลือก (ปิดราคา/เปิดราคา) + กล่องรายการ + ช่องแนบไฟล์ โปร่งใส */
+.seg label{background:var(--field-bg);border-color:var(--field-edge);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.seg label:has(input:checked){background:var(--pick-on);border-color:var(--accent)}
+.item-glass{background:var(--item-bg);border:1px solid var(--glass-edge);box-shadow:var(--glass-hi)}
+.drop{background:var(--field-bg);border-color:var(--field-edge)}
 
 /* เมนูข้างลอยเป็นแผ่นกระจก */
 @media (min-width:901px){

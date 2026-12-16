@@ -175,7 +175,7 @@ export default function CreateTender({ suppliers, onClose, onCreated }) {
             </div>
             <div className="stack" style={{ gap: '.5rem' }}>
               {items.map((it, i) => (
-                <div className="card pad stack" key={i} style={{ gap: '.45rem', background: 'var(--surface-2)' }}>
+                <div className="card pad stack item-glass" key={i} style={{ gap: '.45rem' }}>
                   <div className="row" style={{ gap: '.4rem' }}>
                     <input type="text" required placeholder="ชื่อรายการ" style={{ flex: 1 }} value={it.name}
                            onChange={e => setItems(items.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
