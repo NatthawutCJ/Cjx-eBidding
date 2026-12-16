@@ -166,12 +166,12 @@ begin
   where i.tender_id = p_tender;
 
   if v_is_new then
-    insert into public.bids (tender_id, supplier_id, total, note, created_by)
-    values (p_tender, v_supplier, v_total, p_note, auth.uid())
+    insert into public.bids (tender_id, supplier_id, total, created_by)
+    values (p_tender, v_supplier, v_total, auth.uid())
     returning * into v_bid;
   else
     update public.bids
-       set total = v_total, note = p_note, version = version + 1, submitted_at = now()
+       set total = v_total, version = version + 1, submitted_at = now()
      where id = v_bid.id
     returning * into v_bid;
     delete from public.bid_lines where bid_id = v_bid.id;
@@ -180,6 +180,12 @@ begin
       delete from public.bid_files where bid_id = v_bid.id;
     end if;
   end if;
+
+  -- หมายเหตุเก็บแยกตาราง เพราะงานเปิดราคาให้ผู้ขายอ่านแถวใบเสนอราคาของคู่แข่งได้
+  -- ถ้าเก็บไว้ใน bids คู่แข่งจะอ่านข้อความที่มักมีชื่อบริษัท/ผู้ติดต่อได้ผ่าน API
+  insert into public.bid_notes (bid_id, note)
+  values (v_bid.id, nullif(btrim(p_note), ''))
+  on conflict (bid_id) do update set note = excluded.note;
 
   insert into public.bid_lines (bid_id, item_id, unit_price)
   select v_bid.id, (l->>'item_id')::uuid, (l->>'unit_price')::numeric

@@ -32,8 +32,10 @@ using (
   bucket_id = 'bid-files'
   and (
     public.try_uuid((storage.foldername(name))[2]) = public.my_supplier_id()
+    -- ไฟล์ของรายอื่น: ฝ่ายจัดซื้อเท่านั้น (ผู้ขายห้ามโหลดใบเสนอราคาของคู่แข่ง แม้เป็นงานเปิดราคา)
     or (
-      public.can_see_prices(public.try_uuid((storage.foldername(name))[1]))
+      public.is_buyer()
+      and public.can_see_prices(public.try_uuid((storage.foldername(name))[1]))
       and public.can_see_tender(public.try_uuid((storage.foldername(name))[1]))
     )
   )

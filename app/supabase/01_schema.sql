@@ -127,6 +127,12 @@ create table public.bids (
 );
 create index on public.bids (tender_id, total);
 
+-- หมายเหตุของใบเสนอราคา: แยกตารางเพื่อให้ RLS กันคู่แข่งได้ (เหตุผลเดียวกับ tender_internal)
+create table public.bid_notes (
+  bid_id uuid primary key references public.bids(id) on delete cascade,
+  note   text
+);
+
 create table public.bid_lines (
   id         uuid primary key default gen_random_uuid(),
   bid_id     uuid not null references public.bids(id) on delete cascade,

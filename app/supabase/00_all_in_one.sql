@@ -15,7 +15,7 @@
 
 -- ---------- ล้างของเดิม ----------
 drop table if exists
-  public.tender_events, public.bid_files, public.bid_lines, public.bids,
+  public.tender_events, public.bid_notes, public.bid_files, public.bid_lines, public.bids,
   public.tender_files, public.tender_required_docs, public.tender_invites,
   public.tender_items, public.tender_internal, public.tenders,
   public.profiles, public.suppliers cascade;
@@ -169,6 +169,12 @@ create table public.bids (
   unique (tender_id, supplier_id)                          -- 1 บริษัท 1 ใบต่อ 1 งาน
 );
 create index on public.bids (tender_id, total);
+
+-- หมายเหตุของใบเสนอราคา: แยกตารางเพื่อให้ RLS กันคู่แข่งได้ (เหตุผลเดียวกับ tender_internal)
+create table public.bid_notes (
+  bid_id uuid primary key references public.bids(id) on delete cascade,
+  note   text
+);
 
 create table public.bid_lines (
   id         uuid primary key default gen_random_uuid(),
@@ -359,8 +365,21 @@ create policy bids_read on public.bids
 create policy bidlines_read on public.bid_lines
   for select using (exists (select 1 from public.bids b where b.id = bid_id));
 
+-- ไฟล์และหมายเหตุของใบเสนอราคา: เจ้าของใบ + ฝ่ายจัดซื้อเท่านั้น
+-- งานเปิดราคาให้ผู้ขายเห็นราคาของคู่แข่งได้ แต่ชื่อไฟล์กับหมายเหตุมักมีชื่อบริษัทติดมา
+-- ถ้าเปิดให้อ่านก็เท่ากับเฉลยว่า "ผู้เสนอราคา A" คือใคร
 create policy bidfiles_read on public.bid_files
-  for select using (exists (select 1 from public.bids b where b.id = bid_id));
+  for select using (exists (
+    select 1 from public.bids b
+    where b.id = bid_id and (b.supplier_id = public.my_supplier_id() or public.is_buyer())
+  ));
+
+alter table public.bid_notes enable row level security;
+create policy bidnotes_read on public.bid_notes
+  for select using (exists (
+    select 1 from public.bids b
+    where b.id = bid_id and (b.supplier_id = public.my_supplier_id() or public.is_buyer())
+  ));
 
 -- ---------- ความเคลื่อนไหว ----------
 create policy events_read on public.tender_events
@@ -372,6 +391,7 @@ create policy events_read on public.tender_events
 revoke insert, update, delete on public.bids       from anon, authenticated;
 revoke insert, update, delete on public.bid_lines  from anon, authenticated;
 revoke insert, update, delete on public.bid_files  from anon, authenticated;
+revoke insert, update, delete on public.bid_notes  from anon, authenticated;
 revoke insert, update, delete on public.tender_events from anon, authenticated;
 
 
@@ -546,12 +566,12 @@ begin
   where i.tender_id = p_tender;
 
   if v_is_new then
-    insert into public.bids (tender_id, supplier_id, total, note, created_by)
-    values (p_tender, v_supplier, v_total, p_note, auth.uid())
+    insert into public.bids (tender_id, supplier_id, total, created_by)
+    values (p_tender, v_supplier, v_total, auth.uid())
     returning * into v_bid;
   else
     update public.bids
-       set total = v_total, note = p_note, version = version + 1, submitted_at = now()
+       set total = v_total, version = version + 1, submitted_at = now()
      where id = v_bid.id
     returning * into v_bid;
     delete from public.bid_lines where bid_id = v_bid.id;
@@ -560,6 +580,12 @@ begin
       delete from public.bid_files where bid_id = v_bid.id;
     end if;
   end if;
+
+  -- หมายเหตุเก็บแยกตาราง เพราะงานเปิดราคาให้ผู้ขายอ่านแถวใบเสนอราคาของคู่แข่งได้
+  -- ถ้าเก็บไว้ใน bids คู่แข่งจะอ่านข้อความที่มักมีชื่อบริษัท/ผู้ติดต่อได้ผ่าน API
+  insert into public.bid_notes (bid_id, note)
+  values (v_bid.id, nullif(btrim(p_note), ''))
+  on conflict (bid_id) do update set note = excluded.note;
 
   insert into public.bid_lines (bid_id, item_id, unit_price)
   select v_bid.id, (l->>'item_id')::uuid, (l->>'unit_price')::numeric
@@ -796,8 +822,10 @@ using (
   bucket_id = 'bid-files'
   and (
     public.try_uuid((storage.foldername(name))[2]) = public.my_supplier_id()
+    -- ไฟล์ของรายอื่น: ฝ่ายจัดซื้อเท่านั้น (ผู้ขายห้ามโหลดใบเสนอราคาของคู่แข่ง แม้เป็นงานเปิดราคา)
     or (
-      public.can_see_prices(public.try_uuid((storage.foldername(name))[1]))
+      public.is_buyer()
+      and public.can_see_prices(public.try_uuid((storage.foldername(name))[1]))
       and public.can_see_tender(public.try_uuid((storage.foldername(name))[1]))
     )
   )

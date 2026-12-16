@@ -150,12 +150,22 @@ export async function getTender(id) {
     supabase.from('tender_internal').select('budget, target_price').eq('tender_id', id).maybeSingle(),
   ])
   if (t.error) throw t.error
+
+  // หมายเหตุอยู่ตาราง bid_notes (21_hide_rival_identity.sql) — RLS คืนให้เฉพาะของตัวเอง
+  // ฝ่ายจัดซื้อได้ครบทุกใบ ถ้ายังไม่ได้รันไฟล์นั้น query นี้ error แล้วใช้ bids.note ตัวเดิมแทน
+  const bidRows = bids.data || []
+  const notes = {}
+  if (bidRows.length) {
+    const n = await supabase.from('bid_notes').select('bid_id, note').in('bid_id', bidRows.map(b => b.id))
+    if (!n.error) for (const r of n.data || []) notes[r.bid_id] = r.note
+  }
+
   return {
     ...t.data,
     items: (t.data.tender_items || []).sort((a, b) => a.sort - b.sort),
     required_docs: (t.data.tender_required_docs || []).sort((a, b) => a.sort - b.sort),
     files: t.data.tender_files || [],
-    bids: bids.data || [],            // RLS ตัดใบที่ยังไม่ควรเห็นออกให้แล้ว
+    bids: bidRows.map(b => ({ ...b, note: notes[b.id] ?? b.note ?? null })),   // RLS ตัดใบที่ยังไม่ควรเห็นออกให้แล้ว
     events: events.data || [],
     bid_count: count.data ?? 0,       // จำนวนจริง แม้ยังไม่เห็นราคา
     hammer_supplier_id: hammer.data ?? null,

@@ -66,8 +66,9 @@ export default function Board({ t, profile }) {
                 <b>{maskName(t, b, profile, letters)}</b>
                 {isHam && <span style={{ display: 'block', margin: '.15rem 0' }}><HammerChip mine={hamMine && isMine} /></span>}
                 <span className="dim">
-                  {(b.bid_files || []).length} เอกสาร
-                  {b.version > 1 && ` · แก้ไข ${b.version} ครั้ง`} · {when(b.submitted_at)}
+                  {/* จำนวนเอกสารของคู่แข่ง: ผู้ขายอ่านไฟล์ของรายอื่นไม่ได้ (RLS) จะขึ้น 0 ผิด ๆ จึงไม่แสดง */}
+                  {(isMine || profile.role === 'buyer') && `${(b.bid_files || []).length} เอกสาร · `}
+                  {b.version > 1 && `แก้ไข ${b.version} ครั้ง · `}{when(b.submitted_at)}
                 </span>
               </span>
               <span className="amt">

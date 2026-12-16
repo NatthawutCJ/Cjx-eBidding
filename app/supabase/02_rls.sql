@@ -132,8 +132,21 @@ create policy bids_read on public.bids
 create policy bidlines_read on public.bid_lines
   for select using (exists (select 1 from public.bids b where b.id = bid_id));
 
+-- ไฟล์และหมายเหตุของใบเสนอราคา: เจ้าของใบ + ฝ่ายจัดซื้อเท่านั้น
+-- งานเปิดราคาให้ผู้ขายเห็นราคาของคู่แข่งได้ แต่ชื่อไฟล์กับหมายเหตุมักมีชื่อบริษัทติดมา
+-- ถ้าเปิดให้อ่านก็เท่ากับเฉลยว่า "ผู้เสนอราคา A" คือใคร
 create policy bidfiles_read on public.bid_files
-  for select using (exists (select 1 from public.bids b where b.id = bid_id));
+  for select using (exists (
+    select 1 from public.bids b
+    where b.id = bid_id and (b.supplier_id = public.my_supplier_id() or public.is_buyer())
+  ));
+
+alter table public.bid_notes enable row level security;
+create policy bidnotes_read on public.bid_notes
+  for select using (exists (
+    select 1 from public.bids b
+    where b.id = bid_id and (b.supplier_id = public.my_supplier_id() or public.is_buyer())
+  ));
 
 -- ---------- ความเคลื่อนไหว ----------
 create policy events_read on public.tender_events
@@ -145,4 +158,5 @@ create policy events_read on public.tender_events
 revoke insert, update, delete on public.bids       from anon, authenticated;
 revoke insert, update, delete on public.bid_lines  from anon, authenticated;
 revoke insert, update, delete on public.bid_files  from anon, authenticated;
+revoke insert, update, delete on public.bid_notes  from anon, authenticated;
 revoke insert, update, delete on public.tender_events from anon, authenticated;
