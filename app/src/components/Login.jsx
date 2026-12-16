@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { signIn, requestPasswordReset } from '../lib/api'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -36,10 +37,11 @@ export default function Login() {
           <span className="pill">Supplier e-Bidding Portal</span>
           <h2>ยื่นราคา ติดตาม<br />และรู้ผล ในที่เดียว</h2>
           <p>ประกาศเชิญประมูล กระดานราคาสด และเอกสารของบริษัทคุณ รวมอยู่ที่นี่</p>
+          {/* การ์ดแก้วใสของชุด Liquid Glass — หักเหลูกแสงสีที่อยู่หลังแผงน้ำเงิน */}
           <div className="hero-tiles">
-            <div className="hero-tile"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></div>
-            <div className="hero-tile"><b>ปิดชื่อ</b><span>คู่แข่งไม่รู้ว่าคุณเป็นใคร</span></div>
-            <div className="hero-tile"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></div>
+            <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
+            <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>ปิดชื่อ</b><span>คู่แข่งไม่รู้ว่าคุณเป็นใคร</span></GlassCard>
+            <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
           </div>
         </section>
 
