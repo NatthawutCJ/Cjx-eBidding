@@ -3,7 +3,7 @@
 - **Repo**: https://github.com/NatthawutCJ/Cjx-eBidding — branch `main`
 - **SHA ตอนเขียนไฟล์นี้**: `9eff930` (2026-08-24 11:21 +0700) · working tree สะอาด · push แล้ว
 - **เจ้าของงาน**: Natthawut (จัดซื้อกลาง) — ส่งต่อให้ทีม IT ดูแลต่อ
-- **สแต็ก**: React 18 + Vite 5 (ไม่มี router) · Supabase (Postgres + Auth + Storage + Realtime) · Cloudflare Pages
+- **สแต็ก**: React 19 + Vite 5 + Tailwind v4 (เฉพาะชุดปุ่มแก้ว) · Liquid Glass UI · Supabase (Postgres + Auth + Storage + Realtime) · Cloudflare Pages
 - ป้ายกำกับ: `[V]` = ตรวจสอบสดตอนเขียนไฟล์นี้ · `[?]` = ยังไม่ได้ยืนยัน ให้ตรวจก่อนเชื่อ
 
 ---
@@ -41,6 +41,14 @@
   หมายเหตุจึงย้ายไปตาราง `bid_notes` (เหตุผลเดียวกับ `tender_internal`) ส่วนคอลัมน์ `bids.note` เดิมถูกล้างเป็น null
 - **เปลี่ยนรหัสผ่านผ่าน RPC `change_my_password` ไม่ใช่ `auth.updateUser`** (ดูหัวข้อทางที่ตันด้านล่าง)
 - UI ไม่มี router — สลับหน้าด้วย state ใน `App.jsx` · ธีมใช้ CSS custom properties รองรับ dark mode 3 สถานะ
+- **ปุ่มหลักใช้ชุด Liquid Glass UI** (`src/components/liquid-glass/` ติดตั้งด้วย shadcn ตามที่ชุดกำหนด)
+  - **ห้ามแก้ไฟล์ในโฟลเดอร์นั้น** — ปรับได้แค่ prop, `className` และ `--glass-tint` เพราะหน้าตาขึ้นกับค่าคงที่ของ engine
+  - `@ui-sdk/core` / `@ui-sdk/react` ยังเป็น beta — **ล็อกเวอร์ชันตรง** `0.1.0-beta.13` อย่าเปลี่ยนเป็น `^`
+  - `src/index.css` แบ่งชั้น CSS: สไตล์เดิมทั้งหมดอยู่ชั้น `app` · คลาส Tailwind อยู่ชั้น `utilities` (ชนะ app)
+    **ไม่ใช้ preflight ของ Tailwind ทั้งหน้า** (จะรีเซ็ตหัวข้อ/ปุ่มเดิมทั้งระบบ) ใส่ reset เฉพาะใต้ `[data-glass-host]` แทน
+  - แก้วใส (clear) ต้องมีอะไรอยู่ข้างหลังให้หักเห — บนพื้นเรียบใช้ `material="tinted"` + `bg-[var(--accent)]`
+  - ตัวหนังสือบนปุ่มสีหลักใช้ `var(--on-accent)` (ขาวในโหมดสว่าง · น้ำเงินเข้มในโหมดมืด) — ตัวขาวบนฟ้าอ่อนได้แค่ 2.3:1
+  - หน้าทดสอบปุ่มแก้วโดยไม่ต้องล็อกอิน: `npm run dev` แล้วเปิด `/preview.html` (ไม่ถูก build ขึ้นเว็บจริง)
 
 ---
 

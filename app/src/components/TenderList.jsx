@@ -1,5 +1,6 @@
 import { baht, num, stamp, statusOf, closingSoon, statusLabel } from '../lib/format'
 import { ICON, TypeChip, StatusChip, HammerChip, Countdown, toast } from './bits'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { downloadCSV, tenderListRows } from '../lib/csv'
 
 export function TenderRow({ t, profile, onOpen }) {
@@ -59,7 +60,7 @@ export default function TenderList({ tenders, profile, onOpen, onCreate }) {
               toast('ดาวน์โหลดแล้ว', `รายการประมูลทั้งหมด.csv — ${tenders.length} รายการ`, 'good')
             }}>ดาวน์โหลด CSV</button>
           )}
-          {isBuyer && <button className="btn primary" onClick={onCreate}>{ICON.plus} สร้างประกาศ</button>}
+          {isBuyer && <GlassButton size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]" icon={ICON.plus} iconPosition="start" onClick={onCreate}>สร้างประกาศ</GlassButton>}
         </div>
       </div>
 

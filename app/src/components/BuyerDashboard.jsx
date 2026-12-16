@@ -1,5 +1,6 @@
 import { baht, statusOf, clock } from '../lib/format'
 import { ICON } from './bits'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { TenderRow } from './TenderList.jsx'
 
 export default function BuyerDashboard({ tenders, events, profile, onOpen, onCreate }) {
@@ -22,7 +23,7 @@ export default function BuyerDashboard({ tenders, events, profile, onOpen, onCre
             {' · '}{toUnseal.length} งานรอเปิดซอง
           </p>
         </div>
-        <button className="btn primary" onClick={onCreate}>{ICON.plus} สร้างประกาศ</button>
+        <GlassButton size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]" icon={ICON.plus} iconPosition="start" onClick={onCreate}>สร้างประกาศ</GlassButton>
       </div>
 
       <div className="grid g4">

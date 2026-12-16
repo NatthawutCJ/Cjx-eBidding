@@ -2,7 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import { configError } from './lib/supabase'
-import './styles.css'
+import './index.css'
 
 // ถ้าตั้งค่าเชื่อมต่อไม่ครบ ให้ขึ้นข้อความบอกสาเหตุ ไม่ปล่อยให้เป็นหน้าขาว
 function ConfigError() {

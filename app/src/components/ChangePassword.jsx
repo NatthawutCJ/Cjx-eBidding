@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { changePassword, setNewPassword, signOut } from '../lib/api'
 import { toast } from './bits'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const RULES = [
   { test: v => v.length >= 8, label: 'ยาวอย่างน้อย 8 ตัวอักษร' },
@@ -82,9 +83,9 @@ export default function ChangePassword({ mode = 'sheet', profile, onDone, onClos
       <footer style={{ padding: '.75rem 1rem', borderTop: '1px solid var(--line)', display: 'flex', gap: '.6rem', justifyContent: 'flex-end' }}>
         {!forced && !recovery && <button type="button" className="btn" onClick={onClose}>ยกเลิก</button>}
         {forced && <button type="button" className="btn" onClick={() => signOut()}>ออกจากระบบ</button>}
-        <button className="btn primary" type="submit" disabled={busy || !ready}>
+        <GlassButton type="submit" size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]" disabled={busy || !ready}>
           {busy ? 'กำลังบันทึก…' : 'บันทึกรหัสผ่านใหม่'}
-        </button>
+        </GlassButton>
       </footer>
     </form>
   )

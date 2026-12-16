@@ -4,6 +4,7 @@ import { getTender, subscribeTender, unsealTender, awardBid, declineInvite, atta
 import { downloadCSV, tenderComparisonRows } from '../lib/csv'
 import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE } from '../lib/format'
 import { ICON, TypeChip, StatusChip, Countdown, DocList, Req, toast } from './bits'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { useState as useLocalState } from 'react'
 import Board from './Board.jsx'
 import BidForm from './BidForm.jsx'
@@ -204,10 +205,11 @@ export default function TenderDetail({ id, profile, onBack }) {
               <span className="eyebrow">การดำเนินการของฝ่ายจัดซื้อ</span>
               {t.type === 'sealed' && !t.unsealed_at && (
                 <>
-                  <button className="btn primary block" disabled={st === 'live'}
+                  <GlassButton size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)] w-full" icon={ICON.lock} iconPosition="start"
+                          disabled={st === 'live'}
                           onClick={() => act(() => unsealTender(t.id), 'เปิดซองแล้ว', `${t.code} · ${t.bid_count} ใบเสนอราคา`)}>
-                    {ICON.lock} เปิดซองราคา ({t.bid_count} ราย)
-                  </button>
+                    เปิดซองราคา ({t.bid_count} ราย)
+                  </GlassButton>
                   <p className="dim">{st === 'live'
                     ? 'เปิดซองได้หลังเวลาปิดรับเท่านั้น — เงื่อนไขนี้ตรวจที่ฐานข้อมูล กด API ตรงก็ไม่ผ่าน'
                     : 'พร้อมเปิดซอง ระบบจะบันทึกผู้กดและเวลาไว้'}</p>
@@ -215,10 +217,10 @@ export default function TenderDetail({ id, profile, onBack }) {
               )}
               {st !== 'awarded' && canSee && bids.length > 0 && (
                 <>
-                  <button className="btn primary block"
+                  <GlassButton size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)] w-full" icon={hamId ? ICON.gavel : undefined} iconPosition="start"
                           onClick={() => act(() => awardBid(bids[0].id), 'อนุมัติผู้ชนะแล้ว', bids[0].suppliers?.name)}>
-                    {hamId && ICON.gavel} อนุมัติผู้ชนะ — {bids[0].suppliers?.name}
-                  </button>
+                    อนุมัติผู้ชนะ — {bids[0].suppliers?.name}
+                  </GlassButton>
                   <p className="dim">ราคาต่ำสุด {baht(best)}{hasBudget && ' · ประหยัดจากงบ ' + baht(t.budget - best)}
                     {t.target_price != null && (hamId ? ' · ถึงราคาคาดหวังแล้ว' : ' · ยังไม่ถึงราคาคาดหวัง')}</p>
                   {(bids[0].bid_files || []).length < t.required_docs.length && (

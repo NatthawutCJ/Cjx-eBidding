@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react'
 import { baht, baht2, num, kb, ext, statusOf, stamp, SPEC_NOTE } from '../lib/format'
 import { submitBid, uploadBidFiles } from '../lib/api'
 import { TypeChip, StatusChip, DocList, Req, Countdown, toast, ICON } from './bits'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
 
 export default function BidForm({ t, profile, onDone }) {
   const myBid = t.bids.find(b => b.supplier_id === profile.supplier_id)
@@ -16,7 +19,6 @@ export default function BidForm({ t, profile, onDone }) {
   const [lines, setLines] = useState(initial)
   const [note, setNote] = useState(myBid?.note || '')
   const [files, setFiles] = useState([])          // File[] ที่เพิ่งเลือก
-  const [busy, setBusy] = useState(false)
 
   const total = t.items.reduce((s, it) => s + (Number(lines[it.id]) || 0) * Number(it.qty), 0)
   const locked = false                            // ยื่นซ้ำได้ทั้งงานปิดและเปิด
@@ -79,13 +81,16 @@ export default function BidForm({ t, profile, onDone }) {
     )
   }
 
-  async function onSubmit(e) {
-    e.preventDefault()
+  // ปุ่มแก้วรอ promise นี้: ระหว่างรอขึ้น "กำลังส่งราคา" สำเร็จขึ้น "ส่งราคาแล้ว"
+  // ถ้า throw ปุ่มจะกลับมากดใหม่ได้ ส่วนสาเหตุบอกผ่าน toast
+  async function submit() {
     const missing = t.items.filter(it => !(Number(lines[it.id]) > 0))
-    if (missing.length) return toast('ยังกรอกราคาไม่ครบ', `เหลือ ${missing.length} รายการ`, 'crit')
+    if (missing.length) {
+      toast('ยังกรอกราคาไม่ครบ', `เหลือ ${missing.length} รายการ`, 'crit')
+      throw new Error('ยังกรอกราคาไม่ครบ')
+    }
     // ไม่บังคับเอกสารตอนหยอดราคา — ส่งภายใน 3 วันหลังปิดประมูล (การ์ด "ส่งเอกสารประกอบ")
 
-    setBusy(true)
     try {
       // อัปโหลดไฟล์ก่อน แล้วส่ง path ไปให้ submit_bid บันทึกในทีเดียว
       // ไม่ส่งไฟล์ = server เก็บเอกสารเดิมไว้ให้ (ดู submit_bid ใน 03_functions.sql)
@@ -103,11 +108,12 @@ export default function BidForm({ t, profile, onDone }) {
       onDone?.()
     } catch (err) {
       toast('ยื่นราคาไม่สำเร็จ', err.message, 'crit')
-    } finally { setBusy(false) }
+      throw err
+    }
   }
 
   return (
-    <form className="card" onSubmit={onSubmit}>
+    <form className="card" onSubmit={e => e.preventDefault()}>
       <header>
         <h3>{myBid ? 'ปรับราคา' : 'ยื่นใบเสนอราคา'}</h3>
         <TypeChip t={t} />
@@ -170,18 +176,20 @@ export default function BidForm({ t, profile, onDone }) {
               <span className="eyebrow">หยอดราคาเร็ว — ลดราคาของคุณ</span>
               {hasBase && <span className="dim">จากยอด {baht(total)}</span>}
             </div>
-            <div className="row" style={{ gap: '.4rem' }}>
+            <GlassButtonGroup aria-label="ลดราคาเร็ว" size="md" disabled={!hasBase}
+                              className="bg-[var(--surface)] text-[var(--ink)]">
               {[5, 10, 15, 20].map(pct => (
-                <button key={pct} type="button" className="btn sm" disabled={!hasBase}
+                <GlassButtonGroupItem key={pct} aria-label={`ลดราคา ${pct}%`}
                         title={hasBase ? 'เหลือ ' + baht(Math.floor(total * (1 - pct / 100))) : undefined}
-                        onClick={() => quick('cut', pct)}>−{pct}%</button>
+                        onClick={() => quick('cut', pct)}>−{pct}%</GlassButtonGroupItem>
               ))}
-            </div>
+            </GlassButtonGroup>
             {!isSealed && best > 0 && !iLead && (
-              <div className="row" style={{ gap: '.4rem', marginTop: '.45rem' }}>
-                <button type="button" className="btn sm primary" disabled={!hasBase} onClick={() => quick('beat', 1)}>
+              <div className="row" style={{ gap: '.5rem', marginTop: '.6rem' }}>
+                <GlassButton size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]"
+                             disabled={!hasBase} onClick={() => quick('beat', 1)}>
                   ต่ำกว่าอันดับ 1 อยู่ 1%
-                </button>
+                </GlassButton>
                 <span className="dim">คำนวณจากราคาต่ำสุดที่เห็นบนกระดาน</span>
               </div>
             )}
@@ -247,9 +255,14 @@ export default function BidForm({ t, profile, onDone }) {
           <span className="dim" style={{ flex: 1 }}>
             ช่วงประมูลไม่ต้องแนบไฟล์ ปรับราคาได้ไม่จำกัดจนหมดเวลา · เอกสารส่งภายใน 3 วันหลังปิดประมูล
           </span>
-          <button className="btn primary" type="submit" disabled={busy}>
-            {busy ? 'กำลังส่ง…' : bidding ? (myBid ? 'หยอดราคาใหม่' : 'หยอดราคา') : (myBid ? 'ยืนยันราคาใหม่' : 'ยื่นใบเสนอราคา')}
-          </button>
+          {/* ปุ่มเดียวของหน้าที่ใช้แก้วหยดน้ำ — ผู้ขายหยอดซ้ำบ่อย จึงแยกหยดกลับมาเองหลังส่งสำเร็จ */}
+          <GlassActionButton size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]"
+                             pendingLabel="กำลังส่งราคา" successLabel="ส่งราคาแล้ว"
+                             errorLabel="ยังไม่ได้ส่ง · กดอีกครั้ง" resetAfter={1800}
+                             onAction={submit}
+                             aria-label={myBid ? 'หยอดราคาใหม่' : 'หยอดราคา'}>
+            {bidding ? (myBid ? 'หยอดราคาใหม่' : 'หยอดราคา') : (myBid ? 'ยืนยันราคาใหม่' : 'ยื่นใบเสนอราคา')}
+          </GlassActionButton>
         </footer>
       )}
     </form>

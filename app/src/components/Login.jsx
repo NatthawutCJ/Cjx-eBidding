@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { signIn, requestPasswordReset } from '../lib/api'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -62,9 +63,9 @@ export default function Login() {
             <b>ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว</b><br />ตรวจอีเมล {email} แล้วกดลิงก์ในนั้น (ตรวจกล่อง junk ด้วย)
           </div>}
 
-          <button className="btn primary block" type="submit" disabled={busy}>
+          <GlassButton type="submit" size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)] w-full" disabled={busy}>
             {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
-          </button>
+          </GlassButton>
           <button className="btn block" type="button" onClick={onForgot} disabled={busy}>ลืมรหัสผ่าน</button>
           <p className="dim">
             ยังไม่ได้รับบัญชี ติดต่อฝ่ายจัดซื้อ procurement@cjmart.co.th

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createTender, uploadTenderFiles, tenderTimes } from '../lib/api'
 import { ext, kb, stamp, SPEC_NOTE } from '../lib/format'
 import { ICON, toast } from './bits'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const DEFAULT_DOCS = ['ใบเสนอราคาลงนาม (PDF)']
 
@@ -262,8 +263,8 @@ export default function CreateTender({ suppliers, onClose, onCreated }) {
 
         <footer>
           <button type="button" className="btn" onClick={onClose}>ยกเลิก</button>
-          <button className="btn primary" type="submit" disabled={busy}>
-            {busy ? 'กำลังประกาศ…' : 'ประกาศเชิญประมูล'}</button>
+          <GlassButton type="submit" size="md" material="tinted" className="bg-[var(--accent)] text-[var(--on-accent)]" disabled={busy}>
+            {busy ? 'กำลังประกาศ…' : 'ประกาศเชิญประมูล'}</GlassButton>
         </footer>
       </form>
     </div>

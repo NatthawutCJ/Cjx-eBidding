@@ -1,0 +1,33 @@
+/* ลำดับชั้นของ CSS — ชั้นหลังชนะชั้นก่อน
+   app       = สไตล์เดิมทั้งหมดของระบบ (styles.css)
+   utilities = คลาส Tailwind ที่ชุด Liquid Glass ใช้
+   ไม่ใส่ preflight ของ Tailwind เพราะจะรีเซ็ตหัวข้อ ปุ่ม และระยะห่างของหน้าเดิมทั้งระบบ */
+@layer theme, base, app, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./styles.css" layer(app);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* ชุด Liquid Glass ออกแบบมาบน preflight ของ Tailwind (ปุ่มไม่มีกรอบ ไม่มีพื้นของเบราว์เซอร์)
+   ใส่ reset นั้นเฉพาะในขอบเขตของแก้ว [data-glass-host] — หน้าเดิมทั้งระบบไม่ถูกแตะ
+   อยู่ในชั้น base จึงแพ้คลาสของชุดแก้ว (bg-*, border, px-*) เสมอ */
+@layer base {
+  :where([data-glass-host], [data-glass-host] *),
+  :where([data-glass-host], [data-glass-host] *)::before,
+  :where([data-glass-host], [data-glass-host] *)::after {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+  :where(button[data-glass-host], [data-glass-host] button) {
+    appearance: button;
+    font: inherit;
+    font-feature-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+    opacity: 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
