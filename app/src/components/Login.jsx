@@ -40,7 +40,6 @@ export default function Login() {
           {/* การ์ดแก้วใสของชุด Liquid Glass — หักเหลูกแสงสีที่อยู่หลังแผงน้ำเงิน */}
           <div className="hero-tiles">
             <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
-            <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>ปิดชื่อ</b><span>คู่แข่งไม่รู้ว่าคุณเป็นใคร</span></GlassCard>
             <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
           </div>
         </section>
