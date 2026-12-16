@@ -306,7 +306,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
   --glass-blur:blur(22px) saturate(165%);
   --field-bg:rgba(255,255,255,.46);
   --sheet-bg:rgba(255,255,255,.16);
-  --sheet-bar:rgba(255,255,255,.42);
+  --sheet-bar:rgba(255,255,255,.66);
   --sheet-field:rgba(255,255,255,.26);
   --sheet-field-edge:rgba(255,255,255,.75);
   --pick-on:rgba(59,91,219,.16);
@@ -323,7 +323,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
     --glass-bg:rgba(18,25,44,.55); --glass-bg-strong:rgba(18,25,44,.72);
     --glass-edge:rgba(255,255,255,.12); --glass-hi:inset 0 1px 0 rgba(255,255,255,.08);
     --glass-shadow:0 12px 36px -12px rgba(0,0,0,.6); --field-bg:rgba(255,255,255,.07); --field-edge:rgba(255,255,255,.18);
-    --sheet-bg:rgba(18,25,44,.30); --sheet-bar:rgba(18,25,44,.55); --sheet-field:rgba(255,255,255,.08); --sheet-field-edge:rgba(255,255,255,.22); --pick-on:rgba(110,140,255,.20); --item-bg:rgba(255,255,255,.05);
+    --sheet-bg:rgba(18,25,44,.30); --sheet-bar:rgba(18,25,44,.78); --sheet-field:rgba(255,255,255,.08); --sheet-field-edge:rgba(255,255,255,.22); --pick-on:rgba(110,140,255,.20); --item-bg:rgba(255,255,255,.05);
   }
 }
 body{background:var(--scene-photo) center/cover fixed, var(--scene);background-attachment:fixed;min-height:100vh}
