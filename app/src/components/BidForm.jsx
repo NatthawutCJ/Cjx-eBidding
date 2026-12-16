@@ -83,6 +83,8 @@ export default function BidForm({ t, profile, onDone }) {
 
   // ปุ่มแก้วรอ promise นี้: ระหว่างรอขึ้น "กำลังส่งราคา" สำเร็จขึ้น "ส่งราคาแล้ว"
   // ถ้า throw ปุ่มจะกลับมากดใหม่ได้ ส่วนสาเหตุบอกผ่าน toast
+  const submitLabel = bidding ? (myBid ? 'หยอดราคาใหม่' : 'หยอดราคา') : (myBid ? 'ยืนยันราคาใหม่' : 'ยื่นใบเสนอราคา')
+
   async function submit() {
     const missing = t.items.filter(it => !(Number(lines[it.id]) > 0))
     if (missing.length) {
@@ -260,8 +262,8 @@ export default function BidForm({ t, profile, onDone }) {
                              pendingLabel="กำลังส่งราคา" successLabel="ส่งราคาแล้ว"
                              errorLabel="ยังไม่ได้ส่ง · กดอีกครั้ง" resetAfter={1800}
                              onAction={submit}
-                             aria-label={myBid ? 'หยอดราคาใหม่' : 'หยอดราคา'}>
-            {bidding ? (myBid ? 'หยอดราคาใหม่' : 'หยอดราคา') : (myBid ? 'ยืนยันราคาใหม่' : 'ยื่นใบเสนอราคา')}
+                             aria-label={submitLabel}>
+            {submitLabel}
           </GlassActionButton>
         </footer>
       )}
