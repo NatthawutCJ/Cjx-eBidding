@@ -173,13 +173,13 @@ export default function BidForm({ t, profile, onDone }) {
         </div>
 
         {bidding ? (
-          <div className="glass-stage glass-zone">
+          <div>
             <div className="spread" style={{ marginBottom: '.4rem' }}>
               <span className="eyebrow">หยอดราคาเร็ว — ลดราคาของคุณ</span>
               {hasBase && <span className="dim">จากยอด {baht(total)}</span>}
             </div>
             <GlassButtonGroup aria-label="ลดราคาเร็ว" size="md" disabled={!hasBase}
-                              material="clear" tint={0.3}>
+                              className="bg-[var(--surface)] text-[var(--ink)]">
               {[5, 10, 15, 20].map(pct => (
                 <GlassButtonGroupItem key={pct} aria-label={`ลดราคา ${pct}%`}
                         title={hasBase ? 'เหลือ ' + baht(Math.floor(total * (1 - pct / 100))) : undefined}
@@ -188,7 +188,7 @@ export default function BidForm({ t, profile, onDone }) {
             </GlassButtonGroup>
             {!isSealed && best > 0 && !iLead && (
               <div className="row" style={{ gap: '.5rem', marginTop: '.6rem' }}>
-                <GlassButton size="md" tint={0.3}
+                <GlassButton size="md" material="tinted" className="bg-[var(--surface)] text-[var(--ink)]"
                              disabled={!hasBase} onClick={() => quick('beat', 1)}>
                   ต่ำกว่าอันดับ 1 อยู่ 1%
                 </GlassButton>
@@ -253,12 +253,12 @@ export default function BidForm({ t, profile, onDone }) {
       </div>
 
       {!locked && (
-        <footer className="glass-stage" style={{ padding: '.75rem 1rem', borderTop: '1px solid var(--line)', display: 'flex', gap: '.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <footer style={{ padding: '.75rem 1rem', borderTop: '1px solid var(--line)', display: 'flex', gap: '.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="dim" style={{ flex: 1 }}>
             ช่วงประมูลไม่ต้องแนบไฟล์ ปรับราคาได้ไม่จำกัดจนหมดเวลา · เอกสารส่งภายใน 3 วันหลังปิดประมูล
           </span>
           {/* ปุ่มเดียวของหน้าที่ใช้แก้วหยดน้ำ — ผู้ขายหยอดซ้ำบ่อย จึงแยกหยดกลับมาเองหลังส่งสำเร็จ */}
-          <GlassActionButton size="md" tint={0.55} className="glass-primary"
+          <GlassActionButton size="md" tint={0.8} className="glass-primary"
                              pendingLabel="กำลังส่งราคา" successLabel="ส่งราคาแล้ว"
                              errorLabel="ยังไม่ได้ส่ง · กดอีกครั้ง" resetAfter={1800}
                              onAction={submit}

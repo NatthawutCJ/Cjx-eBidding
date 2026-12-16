@@ -11,34 +11,8 @@ import { useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 
-// เมนูแก้ว — markup เดียวกับ App.jsx (ข้าง: aside.side > nav.nav · มือถือ: nav.tabbar)
-function NavDemo() {
-  const [v, setV] = useState('list')
-  const items = [['dash','ภาพรวม',ICON.chart,'ภาพรวม'],['list','ประกาศประมูล',ICON.list,'ประกาศ'],['users','ผู้ใช้และผู้ขาย',ICON.tag,'ผู้ใช้'],['feed','ความเคลื่อนไหว',ICON.bolt,'ฟีด']]
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: '1rem', alignItems: 'start' }}>
-      <aside className="side" style={{ display: 'block', position: 'static', height: 'auto' }}>
-        <nav className="nav">
-          <GlassTabs aria-label="เมนู" orientation="vertical" size="lg" className="w-full" highlightClassName="bg-[var(--surface)]"
-                     value={v} onValueChange={setV}
-                     options={items.map(([value,label,icon]) => ({ value, icon, label: value === 'list' ? <>{label} <span className="badge">1</span></> : label }))} />
-        </nav>
-      </aside>
-      <div className="stack">
-        <div className="card pad stack glass-stage">
-          <span className="eyebrow">การดำเนินการของฝ่ายจัดซื้อ</span>
-          <GlassButton size="md" tint={0.55} className="glass-primary w-full">อนุมัติผู้ชนะ — Addin</GlassButton>
-        </div>
-        <div id="tabbar-demo" style={{ maxWidth: 375, border: '1px solid var(--line)', borderRadius: 12, padding: '.3rem', background: 'var(--surface)' }}>
-          <GlassTabs aria-label="เมนู" size="md" className="w-full" highlightClassName="bg-[var(--surface)]"
-                     value={v} onValueChange={setV}
-                     options={items.map(([value,label,icon,short]) => ({ value, icon, label: short, 'aria-label': label }))} />
-        </div>
-      </div>
-    </div>
-  )
-}
-
+// Mockup ทั้งหน้า — markup เดียวกับ App.jsx (เมนูข้าง · แถบบนมือถือ · แถบล่างมือถือ)
+// ข้อมูลเป็นของปลอม รูปแบบเดียวกับที่ฐานข้อมูลส่งให้ผู้ขายจริง (ชื่อคู่แข่ง/ไฟล์/หมายเหตุเป็น null)
 const ME = 'sup-me', A = 'sup-a', B = 'sup-b'
 const now = Date.now()
 const items = [
@@ -63,19 +37,78 @@ const t = {
 }
 const profile = { id: 'u1', role: 'supplier', supplier_id: ME, full_name: 'Chatnapa', org: 'Buum Company' }
 
-createRoot(document.getElementById('root')).render(
-  <div className="page" style={{ maxWidth: 1100, margin: '0 auto' }}>
-    <h1>เมนู + ปุ่มหลัก</h1>
-    <NavDemo />
-    <h1 style={{ marginTop: '2rem' }}>ตัวอย่างหน้าผู้ขาย · งานเปิดราคา</h1>
-    <div className="split">
-      <BidForm t={t} profile={profile} onDone={() => {}} />
-      <Board t={t} profile={profile} />
+
+const NAV = {
+  supplier: [['list', 'ประกาศประมูล', ICON.list, 'ประกาศ'], ['mybids', 'ราคาของฉัน', ICON.tag, 'ราคาของฉัน']],
+  buyer: [['dash', 'ภาพรวม', ICON.chart, 'ภาพรวม'], ['list', 'ประกาศประมูล', ICON.list, 'ประกาศ'],
+          ['users', 'ผู้ใช้และผู้ขาย', ICON.tag, 'ผู้ใช้'], ['feed', 'ความเคลื่อนไหว', ICON.bolt, 'ฟีด']],
+}
+
+function Shell() {
+  const [role, setRole] = useState(new URLSearchParams(location.search).get('role') === 'buyer' ? 'buyer' : 'supplier')
+  const [view, setView] = useState('list')
+  const [screen, setScreen] = useState(new URLSearchParams(location.search).get('screen') || 'app')
+  const items = NAV[role]
+  const p = role === 'buyer' ? { ...profile, role: 'buyer', supplier_id: null, org: 'CJ Express', full_name: 'ฝ่ายจัดซื้อ' } : profile
+  // ฝ่ายจัดซื้อเห็นชื่อบริษัทจริง (ผู้ขายเห็นเป็น null ตาม RLS)
+  const names = { [A]: 'บจก. แอดดิน', [B]: 'บจก. ไอที พลัส', [ME]: 'Buum Company' }
+  const tb = { ...t, bids: t.bids.map(b => ({ ...b, suppliers: { id: b.supplier_id, name: names[b.supplier_id] } })) }
+  if (screen === 'login') return <Login />
+  return (
+    <div className="shell">
+      <aside className="side">
+        <div className="brand">
+          <img className="logo" src="/cjx-logo.png" alt="CJx" />
+          <span><b>ระบบประมูลจัดซื้อ</b><span className="dim" style={{ fontSize: '.72rem' }}>e-Bidding Portal</span></span>
+        </div>
+        <nav className="nav">
+          <GlassTabs aria-label="เมนู" orientation="vertical" size="lg" className="w-full" highlightClassName="bg-[var(--surface)]"
+                     value={view} onValueChange={setView}
+                     options={items.map(([value, label, icon]) => ({ value, icon,
+                       label: value === 'list' ? <>{label} <span className="badge">1</span></> : label }))} />
+        </nav>
+        <div className="whoami">
+          <b style={{ fontSize: '.82rem' }}>{p.org}</b><span className="dim">{p.full_name}</span>
+          <button className="btn sm block" onClick={() => { setRole(role === 'buyer' ? 'supplier' : 'buyer'); setView('list') }}>
+            สลับดูฝั่ง{role === 'buyer' ? 'ผู้ขาย' : 'ฝ่ายจัดซื้อ'} (เฉพาะ mockup)</button>
+          <button className="btn sm block" onClick={() => setScreen('login')}>ดูหน้าล็อกอิน</button>
+        </div>
+      </aside>
+      <main className="main">
+        <div className="mtop">
+          <img className="logo sm" src="/cjx-logo.png" alt="CJx" />
+          <b style={{ fontFamily: 'var(--font-d)', fontSize: '.9rem', flex: 1 }}>{p.org}</b>
+        </div>
+        <div className="page">
+          {role === 'buyer' ? <>
+            <TenderList tenders={[t]} profile={p} onOpen={() => {}} onCreate={() => {}} />
+            <div className="split">
+              <Board t={tb} profile={p} />
+              <div className="card pad stack">
+                <span className="eyebrow">การดำเนินการของฝ่ายจัดซื้อ</span>
+                <GlassButton size="md" tint={0.8} className="glass-primary w-full" icon={ICON.gavel} iconPosition="start">อนุมัติผู้ชนะ — บจก. แอดดิน</GlassButton>
+                <button className="btn block">ดาวน์โหลดใบเปรียบเทียบ (CSV)</button>
+              </div>
+            </div>
+          </> : <>
+            <div className="pagehead"><div className="grow">
+              <span className="eyebrow">{t.code}</span><h1>{t.title}</h1>
+            </div></div>
+            <div className="split">
+              <BidForm t={t} profile={p} onDone={() => {}} />
+              <Board t={t} profile={p} />
+            </div>
+          </>}
+        </div>
+      </main>
+      <nav className="tabbar">
+        <GlassTabs aria-label="เมนู" size="md" className="w-full" highlightClassName="bg-[var(--surface)]"
+                   value={view} onValueChange={setView}
+                   options={items.map(([value, label, icon, short]) => ({ value, icon, label: short, 'aria-label': label }))} />
+      </nav>
+      <Toasts />
     </div>
-    <h1 style={{ marginTop: '2rem' }}>หัวรายการประกาศ · ฝ่ายจัดซื้อ</h1>
-    <TenderList tenders={[t]} profile={{ ...profile, role: 'buyer', supplier_id: null }} onOpen={() => {}} onCreate={() => {}} />
-    <h1 style={{ marginTop: '2rem' }}>หน้าล็อกอิน</h1>
-    <Login />
-    <Toasts />
-  </div>
-)
+  )
+}
+
+createRoot(document.getElementById('root')).render(<Shell />)

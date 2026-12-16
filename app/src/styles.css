@@ -9,8 +9,6 @@
   --line:#d6dce9; --line-strong:#b7c1d6;
   --accent:#1E40AF; --accent-2:#16308a; --accent-wash:#e7ecfb; --accent-line:#b6c5ee;
   --on-accent:#ffffff;   /* ตัวหนังสือบนพื้นสีหลัก — 8.7:1 */
-  /* ฉากหลังให้แก้วใสหักเห — เส้นตารางบาง ๆ กับแสงสีของแบรนด์ */
-  --stage-line:rgba(20,27,45,.075); --stage-a:rgba(30,64,175,.18); --stage-b:rgba(233,200,74,.22);
   --good:#15803d; --good-wash:#e3f2e8;
   --warn:#8a5808; --warn-wash:#faeed7;
   --crit:#a63636; --crit-wash:#f8e5e3;
@@ -30,7 +28,6 @@
     --ink:#e8ecf5; --ink-2:#a4aec3; --ink-3:#7d8798;
     --line:#232c3e; --line-strong:#354055;
     --accent:#8ca9f8; --accent-2:#b6c8ff; --accent-wash:#15203c; --accent-line:#2b3d6c; --on-accent:#0b1530;
-    --stage-line:rgba(255,255,255,.07); --stage-a:rgba(140,169,248,.22); --stage-b:rgba(233,200,74,.14);
     --good:#5ec78b; --good-wash:#122e1f;
     --warn:#e0aa52; --warn-wash:#33260f;
     --crit:#ef8d84; --crit-wash:#331c1a;
@@ -45,7 +42,6 @@
   --ink:#e8ecf5; --ink-2:#a4aec3; --ink-3:#7d8798;
   --line:#232c3e; --line-strong:#354055;
   --accent:#8ca9f8; --accent-2:#b6c8ff; --accent-wash:#15203c; --accent-line:#2b3d6c; --on-accent:#0b1530;
-    --stage-line:rgba(255,255,255,.07); --stage-a:rgba(140,169,248,.22); --stage-b:rgba(233,200,74,.14);
   --good:#5ec78b; --good-wash:#122e1f;
   --warn:#e0aa52; --warn-wash:#33260f;
   --crit:#ef8d84; --crit-wash:#331c1a;
@@ -285,23 +281,6 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
 .shell.embed .side,.shell.embed .mtop,.shell.embed .tabbar{display:none}
 .shell.embed .page{padding-bottom:1.4rem}
 
-/* ---------- ฉากหลังของปุ่มแก้วใส ----------
-   แก้วใสหักเหสิ่งที่อยู่ข้างหลัง ถ้าข้างหลังเป็นพื้นขาวเรียบจะเห็นเป็นแค่เม็ดสีเทา
-   จึงวางเส้นตารางบาง ๆ + แสงสีฟ้า/เหลืองของแบรนด์ไว้หลังพื้นที่ที่มีปุ่มแก้ว
-   ใช้ได้แค่ linear/radial gradient — เครื่องวาดแก้วไม่เห็นเงา ::before/::after หรือ filter */
-.glass-stage{
-  background:
-    repeating-linear-gradient(0deg, var(--stage-line) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(90deg, var(--stage-line) 0 1px, transparent 1px 22px),
-    radial-gradient(90% 160% at 100% 100%, var(--stage-a), transparent 62%),
-    radial-gradient(70% 140% at 0% 0%, var(--stage-b), transparent 60%),
-    var(--surface);
-}
-.card > footer.glass-stage{border-radius:0 0 var(--r) var(--r)}
-.glass-zone{border-radius:var(--r-s);padding:.75rem}
-/* ปุ่มแก้วเดี่ยว: ฉากหลังเป็นทรงแคปซูลตามปุ่ม ไม่ให้ดูเป็นแผ่นสี่เหลี่ยมแปะไว้ */
-.glass-halo{display:inline-flex;border-radius:999px;padding:.35rem}
-.glass-halo.block{display:flex}
 /* ปุ่มหลัก: แก้วใสอมสีแบรนด์ — ยังหักเหฉากหลังได้ แต่เด่นพอให้รู้ว่าเป็นปุ่มหลักของหน้า
    ชุดแก้วอ่าน --glass-tint เป็นสีของแก้ว และเลือกสีตัวหนังสือเองตามความเข้มของแก้ว */
 .glass-primary{--glass-tint:var(--accent)}
