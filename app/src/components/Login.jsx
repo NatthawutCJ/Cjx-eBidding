@@ -27,21 +27,26 @@ export default function Login() {
 
   return (
     <div className="login">
-      <form className="loginbox" onSubmit={onSubmit}>
-        <div className="row" style={{ gap: '.7rem' }}>
-          <img className="logo" src="/cjx-logo.png" alt="CJx" style={{ height: 62 }} />
-          <span>
-            <b style={{ fontFamily: 'var(--font-d)', fontSize: '1.05rem', display: 'block', lineHeight: 1.2 }}>
-              ระบบประมูลจัดซื้อ
-            </b>
-            <span className="dim">Supplier e-Bidding Portal</span>
-          </span>
-        </div>
+      <form className="loginpane" onSubmit={onSubmit}>
+        <section className="login-hero">
+          <div className="row" style={{ gap: '.6rem' }}>
+            <img className="logo" src="/cjx-logo.png" alt="CJx" />
+            <b style={{ fontFamily: 'var(--font-d)' }}>ระบบประมูลจัดซื้อ CJx</b>
+          </div>
+          <span className="pill">Supplier e-Bidding Portal</span>
+          <h2>ยื่นราคา ติดตาม<br />และรู้ผล ในที่เดียว</h2>
+          <p>ประกาศเชิญประมูล กระดานราคาสด และเอกสารของบริษัทคุณ รวมอยู่ที่นี่</p>
+          <div className="hero-tiles">
+            <div className="hero-tile"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></div>
+            <div className="hero-tile"><b>ปิดชื่อ</b><span>คู่แข่งไม่รู้ว่าคุณเป็นใคร</span></div>
+            <div className="hero-tile"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></div>
+          </div>
+        </section>
 
-        <div className="card pad stack">
+        <section className="login-form">
           <div>
-            <h1 style={{ fontSize: '1.2rem' }}>เข้าสู่ระบบ</h1>
-            <p className="dim">ใช้อีเมลที่ได้รับคำเชิญจากฝ่ายจัดซื้อ หนึ่งบัญชีต่อหนึ่งบริษัท</p>
+            <h1>เข้าสู่ระบบ</h1>
+            <p className="dim sub">ใช้อีเมลที่ได้รับคำเชิญจากฝ่ายจัดซื้อ หนึ่งบัญชีต่อหนึ่งบริษัท</p>
           </div>
 
           <label className="f">
@@ -67,10 +72,10 @@ export default function Login() {
             {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
           </GlassButton>
           <button className="btn block" type="button" onClick={onForgot} disabled={busy}>ลืมรหัสผ่าน</button>
-          <p className="dim">
+          <p className="dim" style={{ textAlign: 'center' }}>
             ยังไม่ได้รับบัญชี ติดต่อฝ่ายจัดซื้อ procurement@cjmart.co.th
           </p>
-        </div>
+        </section>
       </form>
     </div>
   )
