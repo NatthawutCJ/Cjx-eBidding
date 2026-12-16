@@ -258,7 +258,7 @@ export default function BidForm({ t, profile, onDone }) {
             ช่วงประมูลไม่ต้องแนบไฟล์ ปรับราคาได้ไม่จำกัดจนหมดเวลา · เอกสารส่งภายใน 3 วันหลังปิดประมูล
           </span>
           {/* ปุ่มเดียวของหน้าที่ใช้แก้วหยดน้ำ — ผู้ขายหยอดซ้ำบ่อย จึงแยกหยดกลับมาเองหลังส่งสำเร็จ */}
-          <GlassActionButton size="md" tint={0.3}
+          <GlassActionButton size="md" tint={0.55} className="glass-primary"
                              pendingLabel="กำลังส่งราคา" successLabel="ส่งราคาแล้ว"
                              errorLabel="ยังไม่ได้ส่ง · กดอีกครั้ง" resetAfter={1800}
                              onAction={submit}

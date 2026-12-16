@@ -1,3 +1,4 @@
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { getProfile, listTenders, listSuppliers, signOut } from './lib/api'
@@ -12,11 +13,12 @@ import CreateTender from './components/CreateTender.jsx'
 import ChangePassword from './components/ChangePassword.jsx'
 import AdminUsers from './components/AdminUsers.jsx'
 
+// [view, ชื่อเมนู, ไอคอน, ชื่อสั้นสำหรับแถบล่างบนมือถือ]
 const NAV = {
-  buyer: [['dash', 'ภาพรวม', ICON.chart], ['list', 'ประกาศประมูล', ICON.list],
-          ['users', 'ผู้ใช้และผู้ขาย', ICON.tag], ['feed', 'ความเคลื่อนไหว', ICON.bolt]],
+  buyer: [['dash', 'ภาพรวม', ICON.chart, 'ภาพรวม'], ['list', 'ประกาศประมูล', ICON.list, 'ประกาศ'],
+          ['users', 'ผู้ใช้และผู้ขาย', ICON.tag, 'ผู้ใช้'], ['feed', 'ความเคลื่อนไหว', ICON.bolt, 'ฟีด']],
   // ผู้ขายไม่มีเมนูความเคลื่อนไหว — ฟีดเฉลยว่าใครเข้ามาสู้ราคาบ้าง ซึ่งขัดกับการปิดชื่อคู่แข่งในกระดานราคา
-  supplier: [['list', 'ประกาศประมูล', ICON.list], ['mybids', 'ราคาของฉัน', ICON.tag]],
+  supplier: [['list', 'ประกาศประมูล', ICON.list, 'ประกาศ'], ['mybids', 'ราคาของฉัน', ICON.tag, 'ราคาของฉัน']],
 }
 
 // เปิดจาก SNP Portal: ?view=tenders เปิดตรงไปหน้าประกาศประมูล · &embed=1 ซ่อนเมนู/แถบบน/แถบล่าง
@@ -91,11 +93,13 @@ function Shell({ profile }) {
   const open = id => { setTenderId(id); setView('detail'); window.scrollTo(0, 0) }
   const go = v => { setTenderId(null); setView(v); reload() }
 
-  const items = NAV[profile.role].map(([v, label, ic]) => ({
-    v, label, ic,
+  const items = NAV[profile.role].map(([v, label, ic, short]) => ({
+    v, label, ic, short,
     cur: (view === 'detail' ? 'list' : view) === v,
     badge: v === 'list' ? tenders.filter(t => statusOf(t) === 'live').length : null,
   }))
+
+  const currentView = view === 'detail' ? 'list' : view
 
   const events = tenders.flatMap(t => (t.events || [])).slice(0, 20)
 
@@ -123,13 +127,16 @@ function Shell({ profile }) {
           <span><b>ระบบประมูลจัดซื้อ</b>
             <span className="dim" style={{ fontSize: '.72rem' }}>e-Bidding Portal</span></span>
         </div>
+        {/* เมนูเป็นแก้ว: เลือกแล้วเลนส์แก้วเลื่อนไปที่เมนูนั้น (สลับหน้าใน state ไม่ได้เปลี่ยน URL) */}
         <nav className="nav">
-          {items.map(i => (
-            <button key={i.v} onClick={() => go(i.v)} aria-current={i.cur ? 'page' : undefined}>
-              {i.ic}<span>{i.label}</span>
-              {i.badge != null && <span className="badge">{i.badge}</span>}
-            </button>
-          ))}
+          <GlassTabs aria-label="เมนู" orientation="vertical" size="lg" className="w-full"
+                     highlightClassName="bg-[var(--surface)]"
+                     value={currentView} onValueChange={go}
+                     options={items.map(i => ({
+                       value: i.v, icon: i.ic,
+                       label: i.badge ? <>{i.label} <span className="badge">{i.badge}</span></> : i.label,
+                       'aria-label': i.badge ? `${i.label} (กำลังเปิด ${i.badge})` : i.label,
+                     }))} />
         </nav>
         <div className="whoami">
           <div className="row" style={{ gap: '.5rem', flexWrap: 'nowrap' }}>
@@ -155,11 +162,10 @@ function Shell({ profile }) {
       </main>
 
       <nav className="tabbar">
-        {items.map(i => (
-          <button key={i.v} onClick={() => go(i.v)} aria-current={i.cur ? 'page' : undefined}>
-            {i.ic}<span>{i.label}</span>
-          </button>
-        ))}
+        <GlassTabs aria-label="เมนู" size="md" className="w-full"
+                   highlightClassName="bg-[var(--surface)]"
+                   value={currentView} onValueChange={go}
+                   options={items.map(i => ({ value: i.v, icon: i.ic, label: i.short, 'aria-label': i.label }))} />
       </nav>
 
       {pwOpen && <ChangePassword mode="sheet" profile={profile} onClose={() => setPwOpen(false)}

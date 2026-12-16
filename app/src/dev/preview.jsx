@@ -6,7 +6,38 @@ import BidForm from '../components/BidForm.jsx'
 import Board from '../components/Board.jsx'
 import Login from '../components/Login.jsx'
 import TenderList from '../components/TenderList.jsx'
-import { Toasts } from '../components/bits.jsx'
+import { Toasts, ICON } from '../components/bits.jsx'
+import { useState } from 'react'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+
+// เมนูแก้ว — markup เดียวกับ App.jsx (ข้าง: aside.side > nav.nav · มือถือ: nav.tabbar)
+function NavDemo() {
+  const [v, setV] = useState('list')
+  const items = [['dash','ภาพรวม',ICON.chart,'ภาพรวม'],['list','ประกาศประมูล',ICON.list,'ประกาศ'],['users','ผู้ใช้และผู้ขาย',ICON.tag,'ผู้ใช้'],['feed','ความเคลื่อนไหว',ICON.bolt,'ฟีด']]
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: '1rem', alignItems: 'start' }}>
+      <aside className="side" style={{ display: 'block', position: 'static', height: 'auto' }}>
+        <nav className="nav">
+          <GlassTabs aria-label="เมนู" orientation="vertical" size="lg" className="w-full" highlightClassName="bg-[var(--surface)]"
+                     value={v} onValueChange={setV}
+                     options={items.map(([value,label,icon]) => ({ value, icon, label: value === 'list' ? <>{label} <span className="badge">1</span></> : label }))} />
+        </nav>
+      </aside>
+      <div className="stack">
+        <div className="card pad stack glass-stage">
+          <span className="eyebrow">การดำเนินการของฝ่ายจัดซื้อ</span>
+          <GlassButton size="md" tint={0.55} className="glass-primary w-full">อนุมัติผู้ชนะ — Addin</GlassButton>
+        </div>
+        <div id="tabbar-demo" style={{ maxWidth: 375, border: '1px solid var(--line)', borderRadius: 12, padding: '.3rem', background: 'var(--surface)' }}>
+          <GlassTabs aria-label="เมนู" size="md" className="w-full" highlightClassName="bg-[var(--surface)]"
+                     value={v} onValueChange={setV}
+                     options={items.map(([value,label,icon,short]) => ({ value, icon, label: short, 'aria-label': label }))} />
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const ME = 'sup-me', A = 'sup-a', B = 'sup-b'
 const now = Date.now()
@@ -34,7 +65,9 @@ const profile = { id: 'u1', role: 'supplier', supplier_id: ME, full_name: 'Chatn
 
 createRoot(document.getElementById('root')).render(
   <div className="page" style={{ maxWidth: 1100, margin: '0 auto' }}>
-    <h1>ตัวอย่างหน้าผู้ขาย · งานเปิดราคา</h1>
+    <h1>เมนู + ปุ่มหลัก</h1>
+    <NavDemo />
+    <h1 style={{ marginTop: '2rem' }}>ตัวอย่างหน้าผู้ขาย · งานเปิดราคา</h1>
     <div className="split">
       <BidForm t={t} profile={profile} onDone={() => {}} />
       <Board t={t} profile={profile} />

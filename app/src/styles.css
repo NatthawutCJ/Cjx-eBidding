@@ -122,9 +122,11 @@ textarea{min-height:76px;resize:vertical}
 .logo.sm{height:32px}
 .brand b{font-family:var(--font-d);font-size:.95rem;display:block;line-height:1.2}
 .nav{display:flex;flex-direction:column;gap:2px}
-.nav button{display:flex;align-items:center;gap:.6rem;background:none;border:0;text-align:left;padding:.5rem .6rem;border-radius:var(--r-s);cursor:pointer;color:var(--ink-2);font-weight:500}
-.nav button:hover{background:var(--surface-2);color:var(--ink)}
-.nav button[aria-current="page"]{background:var(--accent-wash);color:var(--accent-2);font-weight:600}
+/* เมนูแก้ว: ชิดซ้ายแบบเมนูข้าง (คลาสของชุดแก้ววางไว้กลาง) */
+.nav [data-glass-host] > :not([data-glass-lens]){justify-content:flex-start !important}
+.nav > button{display:flex;align-items:center;gap:.6rem;background:none;border:0;text-align:left;padding:.5rem .6rem;border-radius:var(--r-s);cursor:pointer;color:var(--ink-2);font-weight:500}
+.nav > button:hover{background:var(--surface-2);color:var(--ink)}
+.nav > button[aria-current="page"]{background:var(--accent-wash);color:var(--accent-2);font-weight:600}
 .nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
 .nav .badge{margin-left:auto;font-family:var(--font-n);font-size:.72rem;background:var(--surface-3);color:var(--ink-2);padding:0 .35rem;border-radius:4px}
 .whoami{margin-top:auto;border-top:1px solid var(--line);padding-top:.8rem;display:flex;flex-direction:column;gap:.5rem}
@@ -141,11 +143,11 @@ textarea{min-height:76px;resize:vertical}
   .main{padding-bottom:0}
   .page{padding:1rem .85rem 5.5rem}
   .mtop{display:flex;align-items:center;gap:.6rem;padding:.6rem .85rem;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
     background:var(--surface);border-top:1px solid var(--line);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
-  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:.35rem 0;color:var(--ink-3);font-size:.68rem;font-weight:500;cursor:pointer;border-radius:var(--r-s)}
-  .tabbar button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
-  .tabbar button[aria-current="page"]{color:var(--accent)}
+  .tabbar > button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:.35rem 0;color:var(--ink-3);font-size:.68rem;font-weight:500;cursor:pointer;border-radius:var(--r-s)}
+  .tabbar > button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .tabbar > button[aria-current="page"]{color:var(--accent)}
 }
 @media (min-width:901px){.mtop{display:none}}
 
@@ -300,3 +302,6 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
 /* ปุ่มแก้วเดี่ยว: ฉากหลังเป็นทรงแคปซูลตามปุ่ม ไม่ให้ดูเป็นแผ่นสี่เหลี่ยมแปะไว้ */
 .glass-halo{display:inline-flex;border-radius:999px;padding:.35rem}
 .glass-halo.block{display:flex}
+/* ปุ่มหลัก: แก้วใสอมสีแบรนด์ — ยังหักเหฉากหลังได้ แต่เด่นพอให้รู้ว่าเป็นปุ่มหลักของหน้า
+   ชุดแก้วอ่าน --glass-tint เป็นสีของแก้ว และเลือกสีตัวหนังสือเองตามความเข้มของแก้ว */
+.glass-primary{--glass-tint:var(--accent)}

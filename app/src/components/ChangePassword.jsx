@@ -83,7 +83,7 @@ export default function ChangePassword({ mode = 'sheet', profile, onDone, onClos
       <footer className="glass-stage" style={{ padding: '.75rem 1rem', borderTop: '1px solid var(--line)', display: 'flex', gap: '.6rem', justifyContent: 'flex-end' }}>
         {!forced && !recovery && <button type="button" className="btn" onClick={onClose}>ยกเลิก</button>}
         {forced && <button type="button" className="btn" onClick={() => signOut()}>ออกจากระบบ</button>}
-        <GlassButton type="submit" size="md" tint={0.3} disabled={busy || !ready}>
+        <GlassButton type="submit" size="md" tint={0.55} className="glass-primary" disabled={busy || !ready}>
           {busy ? 'กำลังบันทึก…' : 'บันทึกรหัสผ่านใหม่'}
         </GlassButton>
       </footer>

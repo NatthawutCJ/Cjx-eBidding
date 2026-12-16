@@ -205,7 +205,7 @@ export default function TenderDetail({ id, profile, onBack }) {
               <span className="eyebrow">การดำเนินการของฝ่ายจัดซื้อ</span>
               {t.type === 'sealed' && !t.unsealed_at && (
                 <>
-                  <GlassButton size="md" tint={0.3} className="w-full" icon={ICON.lock} iconPosition="start"
+                  <GlassButton size="md" tint={0.55} className="glass-primary w-full" icon={ICON.lock} iconPosition="start"
                           disabled={st === 'live'}
                           onClick={() => act(() => unsealTender(t.id), 'เปิดซองแล้ว', `${t.code} · ${t.bid_count} ใบเสนอราคา`)}>
                     เปิดซองราคา ({t.bid_count} ราย)
@@ -217,7 +217,7 @@ export default function TenderDetail({ id, profile, onBack }) {
               )}
               {st !== 'awarded' && canSee && bids.length > 0 && (
                 <>
-                  <GlassButton size="md" tint={0.3} className="w-full" icon={hamId ? ICON.gavel : undefined} iconPosition="start"
+                  <GlassButton size="md" tint={0.55} className="glass-primary w-full" icon={hamId ? ICON.gavel : undefined} iconPosition="start"
                           onClick={() => act(() => awardBid(bids[0].id), 'อนุมัติผู้ชนะแล้ว', bids[0].suppliers?.name)}>
                     อนุมัติผู้ชนะ — {bids[0].suppliers?.name}
                   </GlassButton>

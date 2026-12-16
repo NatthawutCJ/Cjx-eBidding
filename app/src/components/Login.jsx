@@ -64,7 +64,7 @@ export default function Login() {
           </div>}
 
           <div className="glass-stage glass-halo block">
-            <GlassButton type="submit" size="md" tint={0.3} className="w-full" disabled={busy}>
+            <GlassButton type="submit" size="md" tint={0.55} className="glass-primary w-full" disabled={busy}>
               {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
             </GlassButton>
           </div>

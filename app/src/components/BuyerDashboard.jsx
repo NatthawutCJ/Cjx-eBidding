@@ -23,7 +23,7 @@ export default function BuyerDashboard({ tenders, events, profile, onOpen, onCre
             {' · '}{toUnseal.length} งานรอเปิดซอง
           </p>
         </div>
-        <span className="glass-stage glass-halo"><GlassButton size="md" tint={0.3} icon={ICON.plus} iconPosition="start" onClick={onCreate}>สร้างประกาศ</GlassButton></span>
+        <span className="glass-primary glass-stage glass-halo"><GlassButton size="md" tint={0.55} icon={ICON.plus} iconPosition="start" onClick={onCreate}>สร้างประกาศ</GlassButton></span>
       </div>
 
       <div className="grid g4">

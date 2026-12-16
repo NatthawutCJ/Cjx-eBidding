@@ -4,7 +4,9 @@ import { fileUrl } from '../lib/api'
 
 // ---------------- ไอคอน ----------------
 const svg = (d, extra = {}) => (
-  <svg viewBox="0 0 24 24" {...extra}>{d}</svg>
+  // fill/stroke เป็น attribute ด้วย ไม่พึ่ง CSS อย่างเดียว — เลนส์ของเมนูแก้ววาดไอคอนใหม่จาก DOM
+  // โดยไม่เห็นกฎ CSS ของหน้า ถ้าไม่มี attribute ไอคอนใต้เลนส์จะกลายเป็นสีดำทึบ
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} {...extra}>{d}</svg>
 )
 export const ICON = {
   gavel: svg(<><path d="M3.5 20.5h9" /><path d="M13.8 3.2l7 7" /><path d="M9.6 7.4l7 7" />
