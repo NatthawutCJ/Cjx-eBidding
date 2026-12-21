@@ -69,7 +69,7 @@ export default function Login() {
             <b>ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว</b><br />ตรวจอีเมล {email} แล้วกดลิงก์ในนั้น (ตรวจกล่อง junk ด้วย)
           </div>}
 
-          <GlassButton type="submit" size="md" tint={0.8} className="glass-primary w-full" disabled={busy}>
+          <GlassButton type="submit" size="md" material="tinted" className="bg-blue-600 text-white w-full" disabled={busy}>
             {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
           </GlassButton>
           <button className="btn block" type="button" onClick={onForgot} disabled={busy}>ลืมรหัสผ่าน</button>

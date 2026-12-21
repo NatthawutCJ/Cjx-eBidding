@@ -86,7 +86,7 @@ function Shell() {
               <Board t={tb} profile={p} />
               <div className="card pad stack">
                 <span className="eyebrow">การดำเนินการของฝ่ายจัดซื้อ</span>
-                <GlassButton size="md" tint={0.8} className="glass-primary w-full" icon={ICON.gavel} iconPosition="start">อนุมัติผู้ชนะ — บจก. แอดดิน</GlassButton>
+                <GlassButton size="md" material="tinted" className="bg-emerald-600 text-white w-full" icon={ICON.gavel} iconPosition="start">อนุมัติผู้ชนะ — บจก. แอดดิน</GlassButton>
                 <button className="btn block">ดาวน์โหลดใบเปรียบเทียบ (CSV)</button>
               </div>
             </div>

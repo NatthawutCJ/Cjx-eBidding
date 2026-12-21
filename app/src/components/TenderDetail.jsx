@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getTender, subscribeTender, unsealTender, awardBid, declineInvite, attachBidFiles, uploadBidFiles,
-         cancelTender, deleteTender } from '../lib/api'
+         cancelTender, deleteTender, adminListUsers, listSuppliers } from '../lib/api'
+import { buildInvite, buildEml, downloadEml } from '../lib/inviteEmail'
 import { downloadCSV, tenderComparisonRows } from '../lib/csv'
 import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE } from '../lib/format'
 import { ICON, TypeChip, StatusChip, Countdown, DocList, Req, toast } from './bits'
@@ -32,6 +33,25 @@ export default function TenderDetail({ id, profile, onBack }) {
   const act = async (fn, okTitle, okText) => {
     try { await fn(); toast(okTitle, okText, 'good'); load() }
     catch (e) { toast('ทำรายการไม่สำเร็จ', e.message, 'crit') }
+  }
+
+  // อีเมลผู้ติดต่อของผู้ขายที่ได้รับเชิญ — อีเมลอยู่ใน auth.users อ่านผ่าน admin_list_users (ฝ่ายจัดซื้อเท่านั้น)
+  // ฟังก์ชันนั้นคืนชื่อบริษัท (org) ไม่ได้คืน supplier_id จึงจับคู่ด้วยชื่อบริษัท
+  const draftInvite = async t => {
+    try {
+      const [users, sups] = await Promise.all([adminListUsers(), listSuppliers()])
+      const invited = (t.tender_invites || []).filter(i => !i.declined_at).map(i => sups.find(s => s.id === i.supplier_id)).filter(Boolean)
+      const emails = [...new Set(users
+        .filter(u => u.role === 'supplier' && invited.some(s => s.name === u.org))
+        .map(u => u.email.trim().toLowerCase()))]
+      const missing = invited.filter(s => !users.some(u => u.role === 'supplier' && u.org === s.name)).map(s => s.name)
+      if (!emails.length) return toast('ไม่มีอีเมลผู้รับ', 'ผู้ขายที่เชิญยังไม่มีบัญชีผู้ใช้ เพิ่มได้ในหน้า "ผู้ใช้และผู้ขาย"', 'crit')
+      downloadEml(`invite_${t.code}.eml`, buildEml(buildInvite(t), emails))
+      try { await navigator.clipboard.writeText(emails.join('; ')) } catch { /* ไม่มีสิทธิ์คลิปบอร์ดก็ไม่เป็นไร */ }
+      toast(`ร่างอีเมลแล้ว · ${emails.length} อีเมล จาก ${invited.length} บริษัท`,
+        missing.length ? `ยังไม่มีบัญชี: ${missing.join(', ')} — ส่งแยกเอง`
+                       : 'คัดลอกรายชื่ออีเมลไว้ให้ด้วย ถ้า Outlook ไม่แสดงช่อง Bcc ให้วางเองได้', missing.length ? 'warn' : 'good')
+    } catch (e) { toast('ร่างอีเมลไม่สำเร็จ', e.message, 'crit') }
   }
 
   return (
@@ -205,7 +225,7 @@ export default function TenderDetail({ id, profile, onBack }) {
               <span className="eyebrow">การดำเนินการของฝ่ายจัดซื้อ</span>
               {t.type === 'sealed' && !t.unsealed_at && (
                 <>
-                  <GlassButton size="md" tint={0.8} className="glass-primary w-full" icon={ICON.lock} iconPosition="start"
+                  <GlassButton size="md" material="tinted" className="bg-violet-600 text-white w-full" icon={ICON.lock} iconPosition="start"
                           disabled={st === 'live'}
                           onClick={() => act(() => unsealTender(t.id), 'เปิดซองแล้ว', `${t.code} · ${t.bid_count} ใบเสนอราคา`)}>
                     เปิดซองราคา ({t.bid_count} ราย)
@@ -217,7 +237,7 @@ export default function TenderDetail({ id, profile, onBack }) {
               )}
               {st !== 'awarded' && canSee && bids.length > 0 && (
                 <>
-                  <GlassButton size="md" tint={0.8} className="glass-primary w-full" icon={hamId ? ICON.gavel : undefined} iconPosition="start"
+                  <GlassButton size="md" material="tinted" className="bg-emerald-600 text-white w-full" icon={hamId ? ICON.gavel : undefined} iconPosition="start"
                           onClick={() => act(() => awardBid(bids[0].id), 'อนุมัติผู้ชนะแล้ว', bids[0].suppliers?.name)}>
                     อนุมัติผู้ชนะ — {bids[0].suppliers?.name}
                   </GlassButton>
@@ -236,31 +256,39 @@ export default function TenderDetail({ id, profile, onBack }) {
                   ประกาศผลเมื่อ {stamp(t.awarded_at)}</div>
               )}
 
+              {(st === 'live' || st === 'scheduled') && (
+                <>
+                  <GlassButton size="md" material="tinted" className="border border-black/15 bg-white text-neutral-900 w-full" onClick={() => draftInvite(t)}>ร่างอีเมลเชิญผู้ขาย (Outlook)</GlassButton>
+                  <p className="dim">ได้ไฟล์ .eml ฉบับเดียว ผู้ขายทุกรายที่เชิญอยู่ในช่อง Bcc (ยกเว้นรายที่สละสิทธิ์)
+                    ส่งในนาม noreply.snp@ — ดับเบิลคลิกเปิดใน Outlook ตรวจแล้วกด Send</p>
+                </>
+              )}
+
               {canSee && bids.length > 0 && (
-                <button className="btn block" onClick={() => {
+                <GlassButton size="md" material="tinted" className="border border-black/15 bg-white text-neutral-900 w-full" onClick={() => {
                   downloadCSV(`${t.code}-เปรียบเทียบราคา`, tenderComparisonRows(t))
                   toast('ดาวน์โหลดแล้ว', `${t.code}-เปรียบเทียบราคา.csv — เปิดด้วย Excel ได้เลย`, 'good')
-                }}>ดาวน์โหลดใบเปรียบเทียบ (CSV)</button>
+                }}>ดาวน์โหลดใบเปรียบเทียบ (CSV)</GlassButton>
               )}
 
               {!t.cancelled_at && st !== 'awarded' && (
                 <>
-                  <button className="btn block danger" onClick={async () => {
+                  <GlassButton size="md" material="tinted" className="bg-rose-600 text-white w-full" onClick={async () => {
                     const reason = window.prompt('เหตุผลการยกเลิกประกาศนี้ (ผู้ขายทุกรายจะเห็นข้อความนี้)')
                     if (!reason) return
                     try { await cancelTender(t.id, reason); toast('ยกเลิกประกาศแล้ว', t.code, 'good'); load() }
                     catch (e) { toast('ยกเลิกไม่สำเร็จ', e.message, 'crit') }
-                  }}>ยกเลิกประกาศ</button>
+                  }}>ยกเลิกประกาศ</GlassButton>
 
                   {t.bid_count === 0 && (
-                    <button className="btn block danger" onClick={async () => {
+                    <GlassButton size="md" material="tinted" className="bg-rose-600 text-white w-full" onClick={async () => {
                       if (!window.confirm(`ลบประกาศ ${t.code} ออกจากระบบถาวร?\n\nยังไม่มีใครยื่นราคา จึงลบได้ — การลบย้อนกลับไม่ได้`)) return
                       try {
                         await deleteTender(t.id, t.files)
                         toast('ลบประกาศแล้ว', t.code, 'good')
                         onBack()
                       } catch (e) { toast('ลบไม่สำเร็จ', e.message, 'crit') }
-                    }}>ลบประกาศ (ยังไม่มีผู้ยื่นราคา)</button>
+                    }}>ลบประกาศ (ยังไม่มีผู้ยื่นราคา)</GlassButton>
                   )}
                   <p className="dim">
                     {t.bid_count === 0
@@ -275,10 +303,10 @@ export default function TenderDetail({ id, profile, onBack }) {
           {!isBuyer && st === 'live' && !t.bids.find(b => b.supplier_id === profile.supplier_id) && (
             <div className="card pad stack">
               <span className="eyebrow">ไม่สะดวกเข้าร่วม</span>
-              <button className="btn block"
+              <GlassButton size="md" material="tinted" className="border border-black/15 bg-white text-neutral-900 w-full"
                       onClick={() => act(() => declineInvite(t.id), 'แจ้งสละสิทธิ์แล้ว', t.code)}>
                 ขอสละสิทธิ์ในงานนี้
-              </button>
+              </GlassButton>
               <p className="dim">ฝ่ายจัดซื้อจะทราบทันที และยังมีเวลาเชิญรายอื่นเพิ่ม</p>
             </div>
           )}

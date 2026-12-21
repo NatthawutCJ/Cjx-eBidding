@@ -209,7 +209,7 @@ const shell = (preheader, inner) => `<!doctype html>
        CJx <b>ไม่มีนโยบายเรียกเก็บค่าธรรมเนียม</b>ในการเข้าร่วมประมูล และ<b>ไม่เคยขอรหัสผ่าน</b>ของท่าน
        ทางอีเมลหรือโทรศัพท์ หากพบข้อความลักษณะดังกล่าว กรุณาแจ้ง ${REPLY} ทันที<br><br>
        สอบถามการใช้งาน: ${REPLY} · จ–ศ 08:30–17:30<br>
-       อีเมลฉบับนี้ส่งจากระบบอัตโนมัติ กรุณาอย่าตอบกลับที่อยู่ผู้ส่ง
+       ${parseFrom(FROM).email === REPLY ? 'มีข้อสงสัย ตอบกลับอีเมลฉบับนี้ได้เลย' : 'อีเมลฉบับนี้ส่งจากระบบอัตโนมัติ กรุณาอย่าตอบกลับที่อยู่ผู้ส่ง'}
      </div>
    </td></tr>
   </table>
@@ -266,19 +266,22 @@ const invite = d => ({
     </div>
     ${eyebrow('เงื่อนไขการประมูล')}
     ${rows([
-      ['รูปแบบ', `${esc(d.type)} — ไม่มีผู้ใดเห็นราคาของกัน แต่ปรับราคาได้ไม่จำกัดจนหมดเวลา`],
+      ['รูปแบบ', d.type === 'เปิดราคา'
+        ? `${esc(d.type)} — เห็นราคาของทุกรายแบบเรียลไทม์ (ไม่เห็นชื่อคู่แข่ง) ปรับราคาได้ไม่จำกัดจนหมดเวลา`
+        : `${esc(d.type)} — ไม่มีผู้ใดเห็นราคาของกัน แต่ปรับราคาได้ไม่จำกัดจนหมดเวลา`],
       ['ช่วงเวลาประมูล', `${esc(d.opensAt)} — <b>${esc(d.closesAt)}</b> (ตามเวลาระบบ)`],
-      ['เปิดซอง', `${esc(d.unsealAt)} พร้อมกันทุกราย`],
-      ['ยืนราคา', esc(d.validity)],
-      ['ส่งมอบ', esc(d.delivery)],
+      ...(d.unsealAt ? [['เปิดซอง', `${esc(d.unsealAt)} พร้อมกันทุกราย`]] : []),
+      ...(d.validity ? [['ยืนราคา', esc(d.validity)]] : []),
+      ...(d.delivery ? [['ส่งมอบ', esc(d.delivery)]] : []),
+      ...(d.loginEmail ? [['เข้าระบบด้วยอีเมล', esc(d.loginEmail)]] : []),
       ...(d.remark ? [['หมายเหตุจากผู้ซื้อ', esc(d.remark).replace(/\n/g, '<br>')]] : []),
     ])}
     ${eyebrow('รายการที่ต้องเสนอราคา')}
     ${itemsTable(d.items)}
-    ${eyebrow('เอกสารประกอบจากผู้ซื้อ')}
+    ${d.buyerFiles?.length ? `${eyebrow('เอกสารประกอบจากผู้ซื้อ')}
     ${fileList(d.buyerFiles)}
     <div style="font-family:${FONT};font-size:12px;color:${DIM};padding-top:4px">
-      ดาวน์โหลดได้ในระบบหลังเข้าสู่ระบบ — ไม่แนบไฟล์มากับอีเมลเพื่อความปลอดภัยของข้อมูล</div>
+      ดาวน์โหลดได้ในระบบหลังเข้าสู่ระบบ — ไม่แนบไฟล์มากับอีเมลเพื่อความปลอดภัยของข้อมูล</div>` : ''}
     ${eyebrow(`เอกสารที่ต้องส่งภายใน 3 วันหลังปิดประมูล`)}
     ${checklist(d.docs)}
     <div style="font-family:${FONT};font-size:13px;color:${DIM};padding-top:8px">
@@ -432,7 +435,11 @@ console.log(logoOk
   : `โลโก้: ${logoUrl} ✗ โหลดไม่ได้ — ในอีเมลจะขึ้นคำว่า CJx แทนรูป
        ถ้า URL ของเว็บไม่ใช่อันนี้ ตั้งให้ถูกด้วย  export APP_URL="https://cjx-ebidding.pages.dev/"`)
 
-const mail = TEMPLATES[kind](SAMPLE)
+// --data=ไฟล์.json ใช้ข้อมูลจริงแทน SAMPLE (คีย์เดียวกับ SAMPLE)
+const argVal = name => rest.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3)
+const dataFile = argVal('data')
+const DATA = dataFile ? { ...SAMPLE, ...JSON.parse(readFileSync(dataFile, 'utf8')) } : SAMPLE
+const mail = TEMPLATES[kind](DATA)
 
 // สร้างไฟล์ .eml เพื่อเปิดดูในโปรแกรมอีเมลจริง — เห็นทั้งชื่อผู้ส่ง หัวเรื่อง และการเรนเดอร์
 // ไม่มีการส่งออกไปที่ใด จึงใช้ที่อยู่ผู้ส่งของบริษัทได้เลยแม้ DNS ยังไม่พร้อม
@@ -445,7 +452,9 @@ if (asEml) {
   const body = Buffer.from(mail.html, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n')
   const eml = [
     `From: ${fromHeader}`,
-    `To: ${to || 'supplier@example.com'}`,
+    `To: ${DATA.toName ? `${enc(DATA.toName)} <${to}>` : (to || 'supplier@example.com')}`,
+    // --draft: Outlook เปิดไฟล์เป็น "ร่าง" พร้อมกดส่ง (X-Unsent) แทนที่จะเปิดเป็นอีเมลที่ได้รับ
+    ...(rest.includes('--draft') ? ['X-Unsent: 1'] : []),
     `Reply-To: ${REPLY}`,
     `Subject: ${enc(mail.subject)}`,
     `Date: ${new Date().toUTCString()}`,
@@ -455,7 +464,7 @@ if (asEml) {
     '', body, '',
   ].join('\r\n')
 
-  const file = `preview-${kind}.eml`
+  const file = argVal('out') || `preview-${kind}.eml`
   writeFileSync(file, eml)
   console.log(`ผู้ส่งในไฟล์: ${FROM}`)
   console.log(`หัวเรื่อง: ${mail.subject}`)
