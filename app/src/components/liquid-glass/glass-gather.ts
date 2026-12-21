@@ -1,3 +1,43 @@
+// glass-gather — the page leans in towards a point, lets go, and a ripple runs out of it.
+//
+// What arrives on a page nobody pressed (a toast) is met by the page itself: for a third of a
+// second the page around the place it lands is drawn in towards that place, softening in a ring
+// around it; then it lets go, and one crest runs outwards and leaves the page flat again.
+//
+//   const stop = gatherPage({ x, y })   // a point of the viewport, CSS px
+//   stop?.()                            // the page is let go at once (the picture has gone stale)
+//
+// A page that is waiting on something it was asked for (a route that is loading) leans in for as
+// long as that takes, and its caller keeps the time: `leanPage` is the lean alone, and the ripple
+// only when its caller runs one.
+//
+// Ported from GlimmScope, the page effect of glimm (glimm.dev, MIT, Noman Ijaz). Taken from it,
+// with its numbers:
+//   · the gather: every point reads the page further out, `d × gather × 0.16 × e^(−dist / 0.45 span)`,
+//     so what is around the point is drawn in towards it and the point itself stays where it is;
+//   · the haze: a ring of blur around the point (16 readings on a golden-angle spiral, at the mip
+//     level that fits their radius), none on the point itself;
+//   · the ripple: a crest that pushes the page on by 22 px and a trough 2.6 widths behind it that
+//     pulls it back by 8, a blur heaviest just behind the crest, and a hairline of colour either
+//     side of it;
+//   · the curves: the lean comes as ease(p) × p, it lets go as (1 − t / 220 ms)², the crest runs
+//     as 1 − (1 − k)^2.4 and fades as (1 − k)^1.2.
+// What is different, and why:
+//   · glimm moves the page itself, drawn into a canvas by the browser (HTML-in-Canvas, Chrome 157
+//     and later). This moves a picture of it, painted by dom-snapshot, which every browser with
+//     WebGL2 can do. The picture is of the field alone and is taken once, when the lean begins
+//     (again every 120 ms only while something in it moves by itself);
+//   · a painting of the page is not the page: it has no shadows and its text is set by a canvas.
+//     So the field shows only where it moves the page by a fifth of a pixel or more, and is
+//     clear everywhere else and before and after: the page under it is never swapped for it;
+//   · glimm's crest is a band that crosses a box with the new view behind it. Nothing changes
+//     behind this one: it is a ring that leaves the point, and it carries no colour of its own
+//     (glass in this kit draws no light of its own, and neither does what comes with it);
+//   · the lean lasts 360 ms, not 620: a toast must not be kept waiting.
+// It runs on the engine's frame (`engine.drive`), in one WebGL2 context of its own, made on the
+// first gather. Nothing happens under reduced motion, or without WebGL2.
+// COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
 import { drawDom } from './dom-snapshot'
 import { clamp, getGlassEngine, surfaceColorOf } from './engine'
 

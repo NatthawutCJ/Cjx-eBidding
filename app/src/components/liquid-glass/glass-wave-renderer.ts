@@ -1,3 +1,43 @@
+// glass-wave-renderer — the WebGL2 renderer of the wave that Sweep turns a page behind: the lens, the progressive blur, the colour on the front and on the edges, the particles.
+//
+// Not ours: taken whole from Distortion Waves 0.1.0 by Jakub Antalik (libraries.dev/waves),
+// github.com/Jakubantalik/Libraries.dev, packages/distortion-waves/src/renderer.ts, as of 10 December 2026 (2ac798e: the look for a light surface). Changed: the formatting, one option of ours, `release` (uRelease in the shader, marked there), and three squares that go through abs() first (pow() of a negative base is undefined in GLSL; the value is the same).
+// It is driven by glass-sweep.ts (a page that turns behind the wave).
+// COPY THIS FILE VERBATIM, this notice included.
+//
+// MIT License. Copyright (c) 2026 Jakub Antalik.
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+// associated documentation files (the "Software"), to deal in the Software without restriction,
+// including without limitation the rights to use, copy, modify, merge, publish, distribute,
+// sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions: The above copyright notice and this
+// permission notice shall be included in all copies or substantial portions of the Software.
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+// NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+// NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+/* Distortion waves — the WebGL2 renderer. The SwiftUI library's three shaders
+   (waveLens, waveBlurMask, waveBand in DistortionWaveShaders.metal) become one
+   pass here: each pixel works out the field once, samples the screen through
+   the lens with its progressive blur, and lays the colour on top. The dots are
+   a second, tiny pass.
+
+   The screen's blurred copies are made only when it changes — downsampled and
+   blurred on the GPU, into textures kept from frame to frame — so most frames
+   are a single draw over the canvas.
+
+   Two ways to use it:
+
+   - Opaque (the default): the canvas is the whole picture, as the phone
+     preview on libraries.dev draws it.
+   - Over a page (`alpha: true`): the canvas lies over live DOM and only
+     covers the pixels the wave is changing — where the lens moves or blurs
+     them, and where the revealed screen shows. Everywhere else it stays
+     clear, so the page underneath is the real thing, sharp and interactive,
+     and the colour is laid straight over it. */
+
 import { COVER_ZONE, LUMPS, oklab, type Front, type WaveStyle } from './glass-wave-model'
 
 const VERT = `#version 300 es

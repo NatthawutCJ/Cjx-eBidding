@@ -1,3 +1,99 @@
+// glass-sweep — a page turns behind a wave of colour.
+//
+// For the one moment a page is asked for something and becomes another (a slide that opens the
+// next step, a button that signs in): when the work is done a wave of colour gathers where it
+// will leave from, drawing the page a little towards it, and crosses the screen, bending and
+// blurring the page as it passes, and the new page is there behind it. It is a moment, not a
+// habit: one place in an app, not every link.
+//
+// What crosses the screen is Jakub Antalik's Distortion Waves, written up above `waveOf` below,
+// and its way in is his too (see AT_ONCE). Where there is no WebGL2 a band plays in its place:
+// glimm's band, which came first and is described from here on, with a way in of its own: the
+// page leans in while the work runs and is struck further in when it is done. The wave keeps
+// that lean and that blow only for a page a slide has already pulled in (`pullPage`). Neither is
+// a choice a caller makes; `from`, `colors` and everything a caller passes are the same.
+//
+//   sweepPage({ ...sweepFrom(button), work, change })   // false: nothing plays, turn the page yourself
+//   sweepPage({ ...sweepFrom(button), work, change, from: 'left', colors: ['#18c8ff', '#2f6bff', '#5b3dff', '#19e0c4'] })
+//   const stop = pullPage(slider)                       // a slide: the page leans in as it is pulled
+//   sweepPage({ ...sweepFrom(button), work, change, tune: { gather: 620, soft: 1.2 } })   // a turn with numbers of its own
+//
+// `work` is what the page waits on (a route that loads, a request) and `change` what turns it (a
+// navigation, a state update flushed at once). `from` is where the band comes from and `colors`
+// four colours of your own, from the back of the band's wake to its front (deep, vivid, light,
+// pale); both default to `SWEEP`'s. `tune` is any of `SWEEP`'s numbers, for
+// that call alone.
+//
+// Ported from glimm (glimm.dev, MIT, Noman Ijaz): the "Upgrade to Pro" demo on its front page, the
+// one captioned "Click button". Taken from it, with its numbers:
+//   · the band (FS in its core/shader.ts): a Gaussian crest, exp(−d² × 28), whose ends trail its
+//     middle by 0.12 of the screen, coloured by a cosine palette read across a made-up slope of the
+//     crest, with a short wake and a faint halo; the demo's palette (cyan, blue, indigo, purple);
+//   · the reveal (playMaskedSweep): the View Transitions API holds a picture of the old page in
+//     front of the new one, the browser's own cross-fade is turned off, and the old picture is cut
+//     to what is still ahead of the band, on a polygon that follows the band's front. The band is
+//     a layer of the transition of its own, so it keeps being drawn. A press, a scroll or a key
+//     ends the transition at once, and the press goes on to what was under it;
+//   · the timing (GlimmScope): while the work runs the page leans in to 0.32 of the way over
+//     620 ms and the band peeks in at the top; when the work is done the lean snaps in fully
+//     (440 ms for the whole way); then the page is let go over 220 ms as the band runs, 2700 ms
+//     to the end of its travel, along 1 − (1 − k)^2.4, fading as (1 − k)^1.2.
+// What is different, and why:
+//   · the lean. glimm bends the page itself, drawn into a canvas by the browser (HTML-in-Canvas,
+//     Chrome 157 and later). This leans a picture of it, `leanPage` of the kit, which every
+//     browser with WebGL2 can do. The slide is left out of it and stays live: it is glass, and
+//     glass is in no picture of the page;
+//   · glimm's ripple under the band (the page pushed on as the crest passes) is not here: the two
+//     pages are the transition's own pictures, and a picture the browser holds cannot be bent.
+//     What the lean's own picture can do is done instead, so that the page does not stand still
+//     between the slide and the band: it goes on leaning in while it waits (`hold`), is struck
+//     further in when the work is done (`strike`, in a share of `snap`), and as the band comes a
+//     crest leaves the slide through the old page (`ripple`): the kit's own ripple, the one a
+//     toast lands with, on this file's clock;
+//   · the band crosses a whole screen, so the shader has lost its span and its feather. Where it
+//     comes from is `SWEEP.from`: a side of the screen, or the place that was pressed, which it
+//     leaves as a ring, from under what was pressed: the band is drawn around that one and it
+//     stays in front, a layer of the transition of its own, until the ring has left it behind. Its colours can be four of your own (`SWEEP.colors`) in place of the
+//     palette, and it can leave its colour on the edges of the screen where it has passed
+//     (`SWEEP.edge`). The ring and the edges are after the "Center" wave of libraries.dev/waves
+//     (Jakub Antalik), from recording it frame by frame and measuring the frames: a thin pale
+//     line at the front, the brightest colour right behind it, a wake that deepens and thins out
+//     towards where it came from, a faint dark haze ahead, specks of light in the wake, and on
+//     the edges a colour that arrives pale, turns vivid, deepens and goes (`SWEEP.wake`, `line`,
+//     `dots`). None of its code is here, and its lens, which bends and blurs the page along the
+//     ring, is not either, for the reason above. All of it is tried out in /sweep-lab;
+//   · the transition ends as soon as the band's front has left the screen (glimm holds it until
+//     the band has faded), so the new page takes presses a second sooner. The lean ends with it,
+//     however far in the page still is: it is a picture of the old page, and nothing of that page
+//     is on the screen by then;
+//   · the numbers (`SWEEP`) have been tuned by hand in /sweep-lab since: a page that leans in all
+//     the way and is let go slowly, and a wider, brighter band whose ends trail further.
+//   · glimm's "Toggle the theme" demo is the same scope with `anticipate`: no work to wait on, the
+//     page leans in all the way, softening as it goes, and the band comes up to full strength
+//     with it. Here that is a `hold` no less than `strike` (nothing is left for a blow). Two
+//     more things of glimm's page shader are numbers here, off by default, for a turn like that
+//     one: its dissolve (old and new meet over 1.2 half-widths of the band either side of the
+//     crest, not on a line: `SWEEP.soft`), which here is a mask on the transition's old picture,
+//     a small picture of the band's own curve moved with the band, since a clip cannot be soft;
+//     and its dim (the page away from the point darkens by 0.09 while it gathers:
+//     `SWEEP.dusk`), which the band's canvas draws;
+//   · where glimm lets go of the band's width past the end of its curve at once (`step`), this
+//     does it over a quarter of the screen: a band centred on something near a side of a tall
+//     screen changed its width along a line;
+//   · glimm leans the page in towards what was pressed, whichever way its band comes. `sweepFrom`
+//     gives the place the band comes from instead (on a side, the place of that side in line with
+//     the control; for a ring, the control), so that the bend and the light are one thing. A
+//     caller that wants glimm's own gives `at` itself, as this site's theme switch does;
+//   · the lean begins with the slide (`pullPage`), which is ours: glimm's demo is a button, and
+//     its page leans in only once it has been pressed. Here the page is drawn in as the thumb is
+//     pulled, `SWEEP.drag` of the way by the end of the track, and goes back with the thumb when
+//     it is let go early; the sweep takes the lean from where the slide left it. The slide is
+//     read from outside, by its `aria-valuenow`: the kit is not touched.
+// It runs on the engine's frame, and brings its own CSS (the view transition's pictures are
+// placed by hand; see SWEEP_CSS). Nothing plays under reduced motion, without WebGL, or in a
+// browser without view transitions: the caller turns the page as it did before.
+// COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
 import { drawDom } from './dom-snapshot'
 import { clamp, getGlassEngine, surfaceColorOf } from './engine'
 import { GATHER, leanPage, warmLean, type PageLean } from './glass-gather'

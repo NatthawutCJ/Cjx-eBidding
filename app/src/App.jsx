@@ -2,6 +2,7 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { getProfile, listTenders, listSuppliers, signOut } from './lib/api'
+import { takeLoginHold } from './lib/loginHold'
 import { statusOf, statusLabel } from './lib/format'
 import { downloadCSV, myBidRows } from './lib/csv'
 import { ICON, Toasts, toast } from './components/bits'
@@ -46,7 +47,14 @@ export default function App() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true)
       if (event === 'SIGNED_OUT') { setProfile(null); return }
-      setTimeout(() => { if (alive) loadProfile(session?.user ?? undefined) }, 0)
+      // เลื่อนเข้าสู่ระบบอยู่: โหลดโปรไฟล์ไว้ก่อน แต่ยังไม่เปลี่ยนหน้า ให้หน้าล็อกอินสั่งเปลี่ยนตอนคลื่นผ่าน
+      const hold = event === 'SIGNED_IN' ? takeLoginHold() : null
+      setTimeout(async () => {
+        if (!alive) return
+        if (!hold) return loadProfile(session?.user ?? undefined)
+        try { const p = await getProfile(session?.user ?? undefined); hold.resolve(() => setProfile(p)) }
+        catch (e) { hold.reject(e) }
+      }, 0)
     })
     return () => { alive = false; data.subscription.unsubscribe() }
   }, [loadProfile])
