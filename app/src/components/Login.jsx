@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { signIn, requestPasswordReset } from '../lib/api'
-import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
 import BidPress from './BidPress.jsx'
 
@@ -19,12 +19,23 @@ export default function Login() {
     finally { setBusy(false) }
   }
 
-  async function onSubmit(e) {
-    e.preventDefault()
+  // ปุ่มสไลด์รอ promise นี้: สำเร็จ = ขึ้นเครื่องหมายถูก แล้วหน้าเปลี่ยนเอง · ไม่สำเร็จ = ปุ่มเด้งกลับ + ขึ้นข้อความผิดพลาด
+  async function doSignIn() {
+    const em = email.trim()
+    if (!em || !password) {
+      const m = 'กรอกอีเมลและรหัสผ่านก่อน แล้วเลื่อนอีกครั้ง'
+      setErr(m); throw new Error(m)
+    }
     setErr(''); setBusy(true)
-    try { await signIn(email.trim(), password) }
-    catch (e) { setErr(e.message) }
+    try { await signIn(em, password) }
+    catch (e) { setErr(e.message); throw e }
     finally { setBusy(false) }
+  }
+
+  // กด Enter ในช่องรหัสผ่านยังเข้าสู่ระบบได้เหมือนเดิม (ไม่ต้องเลื่อน)
+  function onSubmit(e) {
+    e.preventDefault()
+    doSignIn().catch(() => {})
   }
 
   return (
@@ -73,9 +84,13 @@ export default function Login() {
             <b>ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว</b><br />ตรวจอีเมล {email} แล้วกดลิงก์ในนั้น (ตรวจกล่อง junk ด้วย)
           </div>}
 
-          <GlassButton type="submit" size="md" material="tinted" className="bg-[var(--primary)] text-[var(--on-primary)] w-full" disabled={busy}>
-            {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
-          </GlassButton>
+          <GlassSlideToConfirm size="md" className="w-full" onConfirm={doSignIn}
+                               pendingLabel="กำลังเข้าสู่ระบบ" successLabel="เข้าสู่ระบบแล้ว" errorLabel="เข้าไม่ได้ ลองใหม่"
+                               fillClassName="bg-[var(--primary)] text-[var(--on-primary)]">
+            เลื่อนเพื่อเข้าสู่ระบบ
+          </GlassSlideToConfirm>
+          {/* ปุ่ม submit ที่มองไม่เห็น ให้ Enter ในช่องกรอกส่งฟอร์มได้ (ฟอร์มที่ไม่มีปุ่ม submit จะไม่ส่งเมื่อกด Enter) */}
+          <button type="submit" className="sr" tabIndex={-1} aria-hidden="true">เข้าสู่ระบบ</button>
           <button className="btn block" type="button" onClick={onForgot} disabled={busy}>ลืมรหัสผ่าน</button>
           <p className="dim" style={{ textAlign: 'center' }}>
             ยังไม่ได้รับบัญชี ติดต่อฝ่ายจัดซื้อ procurement@cjmart.co.th
