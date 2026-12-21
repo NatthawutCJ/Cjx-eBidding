@@ -358,24 +358,28 @@ body{background:var(--ground);min-height:100vh}
 .login{background:var(--ground)}
 .loginpane{width:100%;max-width:980px;display:grid;grid-template-columns:1.05fr 1fr;gap:0;padding:.5rem;
   border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-2)}
-/* ฝั่งซ้าย = ตัวอย่าง "Over colour" ของหน้า docs: พื้นกรมท่าเข้ม + ลูกแสง 4 สี ให้การ์ดแก้วหักเห
-   เครื่องวาดแก้วเห็น gradient แต่ไม่เห็น ::before/filter จึงต้องเป็น radial-gradient บนพื้นหลังตรง ๆ */
-.login-hero{border-radius:14px;padding:1.6rem;display:flex;flex-direction:column;gap:1rem;min-height:520px;color:#fff;position:relative;
+/* ฝั่งซ้าย: เทาอ่อนแบบ "stage" ของหน้า docs ไม่มีสีสด (ผู้ใช้: สีนีออนไม่เข้ากับงานประมูล/ค้าปลีก)
+   แสงขาว-เทาเป็นวง ๆ ให้การ์ดแก้วยังมีอะไรหักเห — เครื่องวาดแก้วเห็น gradient แต่ไม่เห็น ::before/filter */
+.login-hero{border-radius:14px;padding:1.6rem;display:flex;flex-direction:column;gap:1rem;min-height:520px;color:var(--ink);position:relative;
+  border:1px solid var(--line);
   background:
-    radial-gradient(26% 22% at 92% 96%, var(--orb-pink), transparent 70%),
-    radial-gradient(28% 24% at 8% 98%, var(--orb-cyan), transparent 70%),
-    radial-gradient(24% 20% at 54% 76%, var(--orb-purple), transparent 70%),
-    radial-gradient(40% 34% at 85% 8%, var(--orb-blue), transparent 72%),
-    var(--orb-base)}
-.login-hero .logo{height:46px;border-radius:10px;background:rgba(255,255,255,.92);padding:4px 6px}
+    radial-gradient(34% 30% at 88% 10%, var(--hero-hi), transparent 70%),
+    radial-gradient(30% 26% at 10% 96%, var(--hero-lo), transparent 70%),
+    radial-gradient(26% 22% at 90% 94%, var(--hero-hi), transparent 70%),
+    radial-gradient(24% 20% at 50% 76%, var(--hero-lo), transparent 70%),
+    var(--surface-3)}
+:root{--hero-hi:rgba(255,255,255,.95);--hero-lo:rgba(0,0,0,.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hero-hi:rgba(255,255,255,.07);--hero-lo:rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--hero-hi:rgba(255,255,255,.07);--hero-lo:rgba(0,0,0,.45)}
+.login-hero .logo{height:46px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:4px 6px}
 .login-hero .pill{align-self:flex-start;margin-top:auto;font-size:.75rem;padding:.2rem .6rem;border-radius:999px;
-  background:rgba(255,255,255,.12);color:rgba(255,255,255,.9)}
-.login-hero h2{font-size:2.1rem;line-height:1.15;font-weight:500;letter-spacing:-.02em;color:#fff}
-.login-hero p{color:rgba(255,255,255,.78)}
+  background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.login-hero h2{font-size:2.1rem;line-height:1.15;font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+.login-hero p{color:var(--ink-2)}
 .hero-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
 .hero-tile{position:relative;padding:.75rem .8rem;display:flex;flex-direction:column;gap:.3rem}
-.hero-tile b{position:relative;font-size:1.15rem;color:#fff;text-shadow:0 1px 2px rgba(10,20,60,.35)}
-.hero-tile span{position:relative;font-size:.75rem;line-height:1.35;color:#fff;text-shadow:0 1px 2px rgba(10,20,60,.35)}
+.hero-tile b{position:relative;font-size:1.15rem;color:var(--ink)}
+.hero-tile span{position:relative;font-size:.75rem;line-height:1.35;color:var(--ink-2)}
 .login-form{padding:1.8rem 1.8rem 1.4rem;display:flex;flex-direction:column;gap:.9rem;justify-content:center}
 .login-form h1{text-align:center;font-size:1.6rem;font-weight:500;letter-spacing:-.02em}
 .login-form .sub{text-align:center}

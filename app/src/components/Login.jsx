@@ -37,10 +37,10 @@ export default function Login() {
           <span className="pill">Supplier e-Bidding Portal</span>
           <h2>ยื่นราคา ติดตาม<br />และรู้ผล ในที่เดียว</h2>
           <p>ประกาศเชิญประมูล กระดานราคาสด และเอกสารของบริษัทคุณ รวมอยู่ที่นี่</p>
-          {/* การ์ดแก้วใสของชุด Liquid Glass — หักเหลูกแสงสีที่อยู่หลังแผงน้ำเงิน */}
+          {/* การ์ดแก้วใสของชุด Liquid Glass — หักเหแสงขาว-เทาของแผงด้านหลัง */}
           <div className="hero-tiles">
-            <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
-            <GlassCard tint={0.16} blur={2} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
+            <GlassCard tint={0.35} blur={2} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
+            <GlassCard tint={0.35} blur={2} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
           </div>
         </section>
 
