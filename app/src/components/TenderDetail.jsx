@@ -258,14 +258,14 @@ export default function TenderDetail({ id, profile, onBack }) {
 
               {(st === 'live' || st === 'scheduled') && (
                 <>
-                  <GlassButton size="md" material="tinted" className="border border-black/15 bg-white text-neutral-900 w-full" onClick={() => draftInvite(t)}>ร่างอีเมลเชิญผู้ขาย (Outlook)</GlassButton>
+                  <GlassButton size="md" material="tinted" className="border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] w-full" onClick={() => draftInvite(t)}>ร่างอีเมลเชิญผู้ขาย (Outlook)</GlassButton>
                   <p className="dim">ได้ไฟล์ .eml ฉบับเดียว ผู้ขายทุกรายที่เชิญอยู่ในช่อง Bcc (ยกเว้นรายที่สละสิทธิ์)
                     ส่งในนาม noreply.snp@ — ดับเบิลคลิกเปิดใน Outlook ตรวจแล้วกด Send</p>
                 </>
               )}
 
               {canSee && bids.length > 0 && (
-                <GlassButton size="md" material="tinted" className="border border-black/15 bg-white text-neutral-900 w-full" onClick={() => {
+                <GlassButton size="md" material="tinted" className="border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] w-full" onClick={() => {
                   downloadCSV(`${t.code}-เปรียบเทียบราคา`, tenderComparisonRows(t))
                   toast('ดาวน์โหลดแล้ว', `${t.code}-เปรียบเทียบราคา.csv — เปิดด้วย Excel ได้เลย`, 'good')
                 }}>ดาวน์โหลดใบเปรียบเทียบ (CSV)</GlassButton>
@@ -303,7 +303,7 @@ export default function TenderDetail({ id, profile, onBack }) {
           {!isBuyer && st === 'live' && !t.bids.find(b => b.supplier_id === profile.supplier_id) && (
             <div className="card pad stack">
               <span className="eyebrow">ไม่สะดวกเข้าร่วม</span>
-              <GlassButton size="md" material="tinted" className="border border-black/15 bg-white text-neutral-900 w-full"
+              <GlassButton size="md" material="tinted" className="border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] w-full"
                       onClick={() => act(() => declineInvite(t.id), 'แจ้งสละสิทธิ์แล้ว', t.code)}>
                 ขอสละสิทธิ์ในงานนี้
               </GlassButton>

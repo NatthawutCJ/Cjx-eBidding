@@ -263,7 +263,7 @@ export default function CreateTender({ suppliers, onClose, onCreated }) {
 
         <footer>
           <button type="button" className="btn" onClick={onClose}>ยกเลิก</button>
-          <GlassButton type="submit" size="md" material="tinted" className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900" disabled={busy}>
+          <GlassButton type="submit" size="md" material="tinted" className="bg-[var(--primary)] text-[var(--on-primary)]" disabled={busy}>
             {busy ? 'กำลังประกาศ…' : 'ประกาศเชิญประมูล'}</GlassButton>
         </footer>
       </form>

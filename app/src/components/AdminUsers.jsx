@@ -172,7 +172,7 @@ export default function AdminUsers({ profile }) {
                   ตั้งรหัสผ่านผู้ขาย และผูกบัญชีใหม่ได้ ให้เฉพาะคนในทีมจัดซื้อเท่านั้น
                 </div>
               )}
-              <GlassButton size="sm" material="tinted" className="bg-blue-600 text-white" disabled={busy === acc.id} onClick={() => doLink(acc)}>
+              <GlassButton size="sm" material="tinted" className="bg-[var(--primary)] text-[var(--on-primary)]" disabled={busy === acc.id} onClick={() => doLink(acc)}>
                 {busy === acc.id ? 'กำลังผูก…'
                   : isBuyerRole(acc) ? 'ให้สิทธิฝ่ายจัดซื้อ' : 'ผูกบัญชีกับบริษัท'}
               </GlassButton>
@@ -198,7 +198,7 @@ export default function AdminUsers({ profile }) {
                    onChange={e => setNewSup({ ...newSup, taxId: e.target.value })} /></label>
         </div>
         <footer style={{ padding: '.75rem 1rem', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end' }}>
-          <GlassButton size="md" material="tinted" className="bg-blue-600 text-white" type="submit" disabled={busy === 'newsup'}>
+          <GlassButton size="md" material="tinted" className="bg-[var(--primary)] text-[var(--on-primary)]" type="submit" disabled={busy === 'newsup'}>
             {busy === 'newsup' ? 'กำลังบันทึก…' : 'เพิ่มบริษัท'}</GlassButton>
         </footer>
       </form>

@@ -1,65 +1,72 @@
 /* ============================================================================
    ระบบประมูลจัดซื้อ — design tokens + components
-   สีหลัก #1E40AF · ฟอนต์ San Francisco (fallback IBM Plex Sans Thai บน Windows/Android)
+   โทนสีตามหน้า docs ของ Liquid Glass UI (liquidglass.onemorethink.dev) — ขาวเทา/ดำ เส้นบาง
+   ฟอนต์ Geist (ภาษาไทยใช้ IBM Plex Sans Thai)
    แก้ธีมทั้งระบบได้จาก :root ด้านล่างนี้ที่เดียว
    ============================================================================ */
 :root{
-  --ground:#f1f4f9; --surface:#ffffff; --surface-2:#e9edf5; --surface-3:#dde3ef;
-  --ink:#0f1729; --ink-2:#455168; --ink-3:#6b7791;
-  --line:#d6dce9; --line-strong:#b7c1d6;
-  --accent:#1E40AF; --accent-2:#16308a; --accent-wash:#e7ecfb; --accent-line:#b6c5ee;
-  --on-accent:#ffffff;   /* ตัวหนังสือบนพื้นสีหลัก — 8.7:1 */
-  --good:#15803d; --good-wash:#e3f2e8;
-  --warn:#8a5808; --warn-wash:#faeed7;
-  --crit:#a63636; --crit-wash:#f8e5e3;
-  --seal:#6d28d9; --seal-wash:#f0eafd;
-  --shadow-1:0 1px 2px rgba(15,23,41,.05);
-  --shadow-2:0 1px 2px rgba(15,23,41,.06), 0 10px 28px -14px rgba(15,23,41,.26);
+  --ground:#fbfbfc; --surface:#ffffff; --surface-2:#f3f3f5; --surface-3:#ececee;
+  --ink:#0b0b0c; --ink-2:#66666e; --ink-3:#6e6e75;
+  --line:rgba(0,0,0,.08); --line-strong:rgba(0,0,0,.14);
+  --accent:#1b5bcc; --accent-2:#164aa8; --accent-wash:rgba(27,91,204,.10); --accent-line:rgba(27,91,204,.28);
+  --on-accent:#ffffff;
+  --primary:#0b0b0c; --on-primary:#fbfbfc;      /* ปุ่มหลักสีดำ เหมือนหน้า docs */
+  --brand:#3291ff; --ring:#2788f5;
+  --good:#007044; --good-wash:rgba(0,112,68,.10);
+  --warn:#954f00; --warn-wash:rgba(149,79,0,.10);
+  --crit:#b4234a; --crit-wash:rgba(180,35,74,.10);
+  --seal:#6d28d9; --seal-wash:rgba(109,40,217,.10);
+  --shadow-1:none;
+  --shadow-2:0 1px 2px rgba(0,0,0,.04), 0 12px 32px -16px rgba(0,0,0,.16);
   --logo-filter:none;
-  --r:10px; --r-s:6px;
-  --font-d:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","IBM Plex Sans Thai",system-ui,sans-serif;
-  --font-b:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","IBM Plex Sans Thai",system-ui,sans-serif;
-  --font-m:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"IBM Plex Mono",monospace;
-  --font-n:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","IBM Plex Sans Thai",system-ui,sans-serif;
+  --r:12px; --r-s:8px;
+  --font-d:"Geist","IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --font-b:"Geist","IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --font-m:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --font-n:"Geist","IBM Plex Sans Thai",-apple-system,system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --ground:#0a0f19; --surface:#111726; --surface-2:#182031; --surface-3:#212a3d;
-    --ink:#e8ecf5; --ink-2:#a4aec3; --ink-3:#7d8798;
-    --line:#232c3e; --line-strong:#354055;
-    --accent:#8ca9f8; --accent-2:#b6c8ff; --accent-wash:#15203c; --accent-line:#2b3d6c; --on-accent:#0b1530;
-    --good:#5ec78b; --good-wash:#122e1f;
-    --warn:#e0aa52; --warn-wash:#33260f;
-    --crit:#ef8d84; --crit-wash:#331c1a;
-    --seal:#b79cf5; --seal-wash:#241a3d;
-    --shadow-1:0 1px 2px rgba(0,0,0,.3);
-    --shadow-2:0 1px 2px rgba(0,0,0,.35), 0 12px 30px -14px rgba(0,0,0,.6);
+    --ground:#08090a; --surface:#0d0e10; --surface-2:#131416; --surface-3:#121315;
+    --ink:#f4f4f5; --ink-2:#8e8f98; --ink-3:#7c7d85;
+    --line:rgba(255,255,255,.075); --line-strong:rgba(255,255,255,.14);
+    --accent:#7cb0ff; --accent-2:#a6c8ff; --accent-wash:rgba(124,176,255,.12); --accent-line:rgba(124,176,255,.30); --on-accent:#08090a;
+    --primary:#f4f4f5; --on-primary:#08090a;
+    --brand:#3291ff; --ring:#3291ff;
+    --good:#4fd6a0; --good-wash:rgba(79,214,160,.12);
+    --warn:#f2c27b; --warn-wash:rgba(242,194,123,.12);
+    --crit:#f58aa6; --crit-wash:rgba(245,138,166,.12);
+    --seal:#b79cf5; --seal-wash:rgba(183,156,245,.12);
+    --shadow-1:none;
+    --shadow-2:0 12px 32px -16px rgba(0,0,0,.6);
     --logo-filter:brightness(1.24) saturate(1.06);
   }
 }
 :root[data-theme="dark"]{
-  --ground:#0a0f19; --surface:#111726; --surface-2:#182031; --surface-3:#212a3d;
-  --ink:#e8ecf5; --ink-2:#a4aec3; --ink-3:#7d8798;
-  --line:#232c3e; --line-strong:#354055;
-  --accent:#8ca9f8; --accent-2:#b6c8ff; --accent-wash:#15203c; --accent-line:#2b3d6c; --on-accent:#0b1530;
-  --good:#5ec78b; --good-wash:#122e1f;
-  --warn:#e0aa52; --warn-wash:#33260f;
-  --crit:#ef8d84; --crit-wash:#331c1a;
-  --seal:#b79cf5; --seal-wash:#241a3d;
-  --shadow-1:0 1px 2px rgba(0,0,0,.3);
-  --shadow-2:0 1px 2px rgba(0,0,0,.35), 0 12px 30px -14px rgba(0,0,0,.6);
+  --ground:#08090a; --surface:#0d0e10; --surface-2:#131416; --surface-3:#121315;
+  --ink:#f4f4f5; --ink-2:#8e8f98; --ink-3:#7c7d85;
+  --line:rgba(255,255,255,.075); --line-strong:rgba(255,255,255,.14);
+  --accent:#7cb0ff; --accent-2:#a6c8ff; --accent-wash:rgba(124,176,255,.12); --accent-line:rgba(124,176,255,.30); --on-accent:#08090a;
+  --primary:#f4f4f5; --on-primary:#08090a;
+  --brand:#3291ff; --ring:#3291ff;
+  --good:#4fd6a0; --good-wash:rgba(79,214,160,.12);
+  --warn:#f2c27b; --warn-wash:rgba(242,194,123,.12);
+  --crit:#f58aa6; --crit-wash:rgba(245,138,166,.12);
+  --seal:#b79cf5; --seal-wash:rgba(183,156,245,.12);
+  --shadow-1:none;
+  --shadow-2:0 12px 32px -16px rgba(0,0,0,.6);
   --logo-filter:brightness(1.24) saturate(1.06);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
 h1,h2,h3,h4{font-family:var(--font-d);margin:0;text-wrap:balance;letter-spacing:-.019em}
-h1{font-size:1.5rem;font-weight:700;line-height:1.25}
+h1{font-size:1.5rem;font-weight:600;line-height:1.25;letter-spacing:-.025em}
 h2{font-size:1.15rem;font-weight:600}
 h3{font-size:1rem;font-weight:600}
 p{margin:0}
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:3px}
 svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;vertical-align:-3px}
 .seg b svg{width:17px;height:17px}
 .rank svg{width:13px;height:13px}
@@ -74,11 +81,8 @@ svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:
   padding:.55rem .9rem;border-radius:var(--r-s);font-weight:500;cursor:pointer;box-shadow:var(--shadow-1);transition:background .12s,border-color .12s,transform .08s}
 .btn:hover{background:var(--surface-2)}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-:root[data-theme="dark"] .btn.primary,
-:root:not([data-theme="light"]) .btn.primary{color:#0a1633}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .btn.primary{color:#fff}}
-.btn.primary:hover{background:var(--accent-2)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{opacity:.88}
 .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2)}
 .btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
 .btn.sm{padding:.34rem .6rem;font-size:.84rem}
@@ -89,13 +93,13 @@ label.f{display:flex;flex-direction:column;gap:.3rem}
 label.f > span{font-size:.8rem;font-weight:500;color:var(--ink-2)}
 input[type=text],input[type=email],input[type=number],input[type=password],input[type=datetime-local],textarea,select{
   background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-s);padding:.5rem .6rem;width:100%}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 22%,transparent)}
 input.num,td input{text-align:right}
 textarea{min-height:76px;resize:vertical}
 
 /* ---------- chips ---------- */
-.chip{display:inline-flex;align-items:center;gap:.35em;padding:.16rem .5rem;border-radius:999px;font-size:.74rem;font-weight:600;
-  border:1px solid transparent;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:.35em;padding:.14rem .5rem;border-radius:999px;font-size:.72rem;font-weight:500;
+  border:0 solid transparent;white-space:nowrap}
 .chip svg{width:12px;height:12px}
 .chip.sealed{background:var(--seal-wash);color:var(--seal);border-color:color-mix(in srgb,var(--seal) 30%,transparent)}
 .chip.open{background:var(--accent-wash);color:var(--accent-2);border-color:var(--accent-line)}
@@ -122,7 +126,7 @@ textarea{min-height:76px;resize:vertical}
 .nav [data-glass-host] > :not([data-glass-lens]){justify-content:flex-start !important}
 .nav > button{display:flex;align-items:center;gap:.6rem;background:none;border:0;text-align:left;padding:.5rem .6rem;border-radius:var(--r-s);cursor:pointer;color:var(--ink-2);font-weight:500}
 .nav > button:hover{background:var(--surface-2);color:var(--ink)}
-.nav > button[aria-current="page"]{background:var(--accent-wash);color:var(--accent-2);font-weight:600}
+.nav > button[aria-current="page"]{background:var(--surface-2);color:var(--ink);font-weight:600}
 .nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
 .nav .badge{margin-left:auto;font-family:var(--font-n);font-size:.72rem;background:var(--surface-3);color:var(--ink-2);padding:0 .35rem;border-radius:4px}
 .whoami{margin-top:auto;border-top:1px solid var(--line);padding-top:.8rem;display:flex;flex-direction:column;gap:.5rem}
@@ -286,113 +290,94 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none
 .glass-primary{--glass-tint:var(--accent)}
 
 /* ============================================================================
-   ธีมกระจก (glassmorphism) — พื้นหลังสีแบรนด์ + แผงกระจกฝ้าโปร่งแสง
-   แผง/การ์ด = CSS backdrop-filter (กระจกฝ้า) · ปุ่ม/เมนู = ชุด Liquid Glass (แก้วหักเห)
-   เปลี่ยนพื้นหลังเป็นรูปถ่ายได้: วางไฟล์ที่ public/bg.jpg แล้วตั้ง --scene-photo:url(/bg.jpg)
+   ธีมตามหน้า docs ของ Liquid Glass UI — พื้นขาวเทาเรียบ แผงสีขาวเส้นบาง ไม่มีเงาหนา
+   แก้ว (ปุ่ม/เมนู/การ์ดแก้ว) วางบน "stage" สีเทาอ่อน (--surface-3) แบบในหน้า docs
+   ส่วนที่ต้องการให้แก้วมีสีทะลุ (ป๊อปอัป, หน้าล็อกอิน) ใช้ลูกแสงชุดเดียวกับตัวอย่าง "Over colour" ในหน้า docs
    ============================================================================ */
 :root{
-  --scene-photo:none;
-  --scene:
-    radial-gradient(55% 50% at 12% 8%, rgba(30,64,175,.50), transparent 62%),
-    radial-gradient(45% 45% at 88% 12%, rgba(56,152,248,.42), transparent 62%),
-    radial-gradient(55% 55% at 85% 92%, rgba(233,200,74,.55), transparent 62%),
-    radial-gradient(45% 45% at 8% 95%, rgba(236,130,170,.22), transparent 62%),
-    linear-gradient(160deg, #d9e4ff 0%, #eef1fb 48%, #fff3dc 100%);
-  --glass-bg:rgba(255,255,255,.58);
-  --glass-bg-strong:rgba(255,255,255,.74);
-  --glass-edge:rgba(255,255,255,.72);
-  --glass-hi:inset 0 1px 0 rgba(255,255,255,.75);
-  --glass-shadow:0 10px 34px -12px rgba(30,45,110,.28);
-  --glass-blur:blur(22px) saturate(165%);
-  --field-bg:rgba(255,255,255,.46);
-  --sheet-bg:rgba(255,255,255,.16);
-  --sheet-bar:rgba(255,255,255,.66);
-  --sheet-field:rgba(255,255,255,.26);
-  --sheet-field-edge:rgba(255,255,255,.75);
-  --pick-on:rgba(59,91,219,.16);
-  --item-bg:rgba(255,255,255,.22);
-  --field-edge:rgba(90,110,160,.30);
+  /* ลูกแสงจากตัวอย่าง Over colour: ฟ้าอมเขียว ม่วง ชมพู น้ำเงิน บนพื้นกรมท่าเข้ม */
+  --orb-cyan:#22d3ee; --orb-purple:#a855f7; --orb-pink:#ec4899; --orb-blue:#1d4ed8; --orb-base:#0b1030;
+  --sheet-bg:rgba(255,255,255,.62); --sheet-bar:rgba(255,255,255,.80);
+  --sheet-field:rgba(255,255,255,.55); --sheet-field-edge:rgba(0,0,0,.10);
+  --pick-on:var(--accent-wash);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --scene:
-      radial-gradient(55% 50% at 12% 8%, rgba(40,80,220,.55), transparent 62%),
-      radial-gradient(45% 45% at 88% 12%, rgba(30,120,220,.35), transparent 62%),
-      radial-gradient(55% 55% at 85% 92%, rgba(200,160,40,.30), transparent 62%),
-      linear-gradient(160deg, #070c1c 0%, #0b1328 50%, #141226 100%);
-    --glass-bg:rgba(18,25,44,.55); --glass-bg-strong:rgba(18,25,44,.72);
-    --glass-edge:rgba(255,255,255,.12); --glass-hi:inset 0 1px 0 rgba(255,255,255,.08);
-    --glass-shadow:0 12px 36px -12px rgba(0,0,0,.6); --field-bg:rgba(255,255,255,.07); --field-edge:rgba(255,255,255,.18);
-    --sheet-bg:rgba(18,25,44,.30); --sheet-bar:rgba(18,25,44,.78); --sheet-field:rgba(255,255,255,.08); --sheet-field-edge:rgba(255,255,255,.22); --pick-on:rgba(110,140,255,.20); --item-bg:rgba(255,255,255,.05);
+    --sheet-bg:rgba(13,14,16,.62); --sheet-bar:rgba(13,14,16,.82);
+    --sheet-field:rgba(255,255,255,.06); --sheet-field-edge:rgba(255,255,255,.14);
   }
 }
-body{background:var(--scene-photo) center/cover fixed, var(--scene);background-attachment:fixed;min-height:100vh}
-
-/* แผงกระจกฝ้า */
-.card,.stat,.side,.mtop,.tabbar,.sheet,.toast,.doc,.acct{
-  background:var(--glass-bg);border-color:var(--glass-edge);
-  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  box-shadow:var(--glass-hi),var(--glass-shadow)}
-.card > header,.sheet > header,.sheet > footer{border-color:var(--glass-edge)}
-.sheet > header,.sheet > footer{background:var(--glass-bg-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-.sheet{background:var(--sheet-bg);border:1px solid var(--sheet-field-edge);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.18),0 30px 80px -24px rgba(20,30,90,.45)}
-.sheet > header,.sheet > footer{background:var(--sheet-bar);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
-/* หลังป๊อปอัป: แสงสีแบรนด์ + เบลอหน้าเดิมนิดหน่อย ให้กระจกมีสีทะลุ */
-.scrim{background:
-  radial-gradient(40% 45% at 18% 20%, rgba(37,99,235,.55), transparent 70%),
-  radial-gradient(38% 40% at 85% 25%, rgba(56,189,248,.45), transparent 70%),
-  radial-gradient(42% 45% at 80% 85%, rgba(250,204,21,.50), transparent 70%),
-  radial-gradient(38% 40% at 15% 85%, rgba(236,72,153,.35), transparent 70%),
-  rgba(15,25,60,.10);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-/* ช่องกรอก/ตัวเลือกในป๊อปอัป: แก้วใส ขอบขาว */
-.sheet input[type=text],.sheet input[type=email],.sheet input[type=number],.sheet input[type=password],.sheet input[type=datetime-local],.sheet textarea,.sheet select,
-.sheet .seg label,.sheet .drop,.sheet .btn:not(.ghost){background:var(--sheet-field);border-color:var(--sheet-field-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
-.sheet input:focus,.sheet textarea:focus,.sheet select:focus{background:rgba(255,255,255,.45)}
-.seg label{background:var(--field-bg);border-color:var(--field-edge)}
-.seg label:has(input:checked),.sheet .seg label:has(input:checked){background:var(--pick-on);border-color:var(--accent)}
-.item-glass,.sheet .item-glass{background:rgba(255,255,255,.10);border:1px solid var(--sheet-field-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
-.drop{background:var(--field-bg);border-color:var(--field-edge)}
-
-/* เมนูข้างลอยเป็นแผ่นกระจก */
-@media (min-width:901px){
-  .side{margin:.75rem 0 .75rem .75rem;height:calc(100vh - 1.5rem);top:.75rem;border:1px solid var(--glass-edge);border-radius:18px}
+:root[data-theme="dark"]{
+  --sheet-bg:rgba(13,14,16,.62); --sheet-bar:rgba(13,14,16,.82);
+  --sheet-field:rgba(255,255,255,.06); --sheet-field-edge:rgba(255,255,255,.14);
 }
-.mtop{border-bottom-color:var(--glass-edge)}
-.tabbar{border-top-color:var(--glass-edge)}
+body{background:var(--ground);min-height:100vh}
 
-/* ปุ่มรอง + ช่องกรอก โปร่งแสง */
-.btn{background:var(--field-bg);border-color:var(--field-edge);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.btn:hover{background:var(--glass-bg-strong)}
-input[type=text],input[type=email],input[type=number],input[type=password],input[type=datetime-local],textarea,select{
-  background:var(--field-bg);border-color:var(--field-edge)}
-input:focus,textarea:focus,select:focus{background:var(--glass-bg-strong)}
+/* แผง: ขาว เส้นบาง มุม 12px ไม่มีเงา */
+.card,.stat,.doc,.acct{background:var(--surface);border:1px solid var(--line);box-shadow:none}
+.card > header{border-color:var(--line)}
+.side{background:var(--ground);border-right:1px solid var(--line)}
+.mtop{background:color-mix(in srgb,var(--ground) 86%,transparent);border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.tabbar{background:color-mix(in srgb,var(--ground) 86%,transparent);border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.toast{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-2)}
+
+/* ปุ่มรอง: ขาว ขอบบาง แบบปุ่ม "Copy page" ในหน้า docs */
+.btn{background:var(--surface);border-color:var(--line-strong);box-shadow:none;font-size:.9rem}
+.btn:hover{background:var(--surface-2)}
+.btn.danger{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 30%,transparent)}
+.btn.danger:hover{background:var(--crit-wash)}
+.seg label{background:var(--surface);border-color:var(--line-strong)}
+.seg label:has(input:checked){background:var(--accent-wash);border-color:var(--accent)}
+.drop{background:var(--surface-2);border-color:var(--line-strong)}
+.item-glass{background:var(--surface-2);border:1px solid var(--line)}
+
+/* stage: พื้นเทาอ่อนที่แก้ววางอยู่ (แบบกรอบ Preview ในหน้า docs) */
+.stage{background:var(--surface-3);border:1px solid var(--line);border-radius:var(--r)}
+
+/* ป๊อปอัป: กระจกฝ้า ใสพอเห็นลูกแสงด้านหลัง */
+.sheet{background:var(--sheet-bg);border:1px solid var(--sheet-field-edge);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 30px 80px -24px rgba(0,0,0,.35)}
+.sheet > header,.sheet > footer{background:var(--sheet-bar);border-color:var(--line);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+.scrim{background:
+  radial-gradient(36% 42% at 16% 22%, color-mix(in srgb,var(--orb-cyan) 55%,transparent), transparent 70%),
+  radial-gradient(34% 40% at 84% 24%, color-mix(in srgb,var(--orb-purple) 50%,transparent), transparent 70%),
+  radial-gradient(38% 42% at 78% 84%, color-mix(in srgb,var(--orb-pink) 45%,transparent), transparent 70%),
+  radial-gradient(36% 40% at 18% 82%, color-mix(in srgb,var(--orb-blue) 50%,transparent), transparent 70%),
+  rgba(11,16,48,.22);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sheet input[type=text],.sheet input[type=email],.sheet input[type=number],.sheet input[type=password],.sheet input[type=datetime-local],.sheet textarea,.sheet select,
+.sheet .seg label,.sheet .drop,.sheet .btn:not(.ghost),.sheet .item-glass{background:var(--sheet-field);border-color:var(--sheet-field-edge)}
+.sheet .seg label:has(input:checked){background:var(--accent-wash);border-color:var(--accent)}
+.sheet input:focus,.sheet textarea:focus,.sheet select:focus{background:var(--surface)}
 
 /* ---------- หน้าล็อกอินแบบสองฝั่ง ---------- */
-.login{background:none}
-.loginpane{width:100%;max-width:980px;display:grid;grid-template-columns:1.05fr 1fr;gap:0;padding:.6rem;
-  border-radius:26px;background:rgba(255,255,255,.28);border:1px solid var(--glass-edge);
-  -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);box-shadow:var(--glass-hi),0 30px 80px -30px rgba(20,30,90,.45)}
-.login-hero{border-radius:20px;padding:1.6rem;display:flex;flex-direction:column;gap:1rem;min-height:520px;color:#fff;position:relative;
-  /* ลูกแสงสี (radial-gradient) ให้การ์ดแก้วมีอะไรหักเห — เครื่องวาดแก้วเห็น gradient แต่ไม่เห็น ::before/filter */
+.login{background:var(--ground)}
+.loginpane{width:100%;max-width:980px;display:grid;grid-template-columns:1.05fr 1fr;gap:0;padding:.5rem;
+  border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-2)}
+/* ฝั่งซ้าย = ตัวอย่าง "Over colour" ของหน้า docs: พื้นกรมท่าเข้ม + ลูกแสง 4 สี ให้การ์ดแก้วหักเห
+   เครื่องวาดแก้วเห็น gradient แต่ไม่เห็น ::before/filter จึงต้องเป็น radial-gradient บนพื้นหลังตรง ๆ */
+.login-hero{border-radius:14px;padding:1.6rem;display:flex;flex-direction:column;gap:1rem;min-height:520px;color:#fff;position:relative;
   background:
-    radial-gradient(30% 24% at 96% 100%, rgba(250,204,21,.85), transparent 70%),
-    radial-gradient(28% 24% at 6% 100%, rgba(56,189,248,.90), transparent 70%),
-    radial-gradient(24% 20% at 52% 74%, rgba(236,72,153,.55), transparent 70%),
-    linear-gradient(160deg, rgba(30,64,175,.62), rgba(22,48,138,.46) 55%, rgba(30,64,175,.30));
-  border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+    radial-gradient(26% 22% at 92% 96%, var(--orb-pink), transparent 70%),
+    radial-gradient(28% 24% at 8% 98%, var(--orb-cyan), transparent 70%),
+    radial-gradient(24% 20% at 54% 76%, var(--orb-purple), transparent 70%),
+    radial-gradient(40% 34% at 85% 8%, var(--orb-blue), transparent 72%),
+    var(--orb-base)}
 .login-hero .logo{height:46px;border-radius:10px;background:rgba(255,255,255,.92);padding:4px 6px}
-.login-hero .pill{align-self:flex-start;margin-top:auto;font-size:.8rem;padding:.3rem .7rem;border-radius:999px;
-  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
-.login-hero h2{font-size:2.1rem;line-height:1.15;font-weight:700;color:#fff}
-.login-hero p{color:rgba(255,255,255,.86)}
+.login-hero .pill{align-self:flex-start;margin-top:auto;font-size:.75rem;padding:.2rem .6rem;border-radius:999px;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.9)}
+.login-hero h2{font-size:2.1rem;line-height:1.15;font-weight:500;letter-spacing:-.02em;color:#fff}
+.login-hero p{color:rgba(255,255,255,.78)}
 .hero-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
 .hero-tile{position:relative;padding:.75rem .8rem;display:flex;flex-direction:column;gap:.3rem}
 .hero-tile b{position:relative;font-size:1.15rem;color:#fff;text-shadow:0 1px 2px rgba(10,20,60,.35)}
 .hero-tile span{position:relative;font-size:.75rem;line-height:1.35;color:#fff;text-shadow:0 1px 2px rgba(10,20,60,.35)}
 .login-form{padding:1.8rem 1.8rem 1.4rem;display:flex;flex-direction:column;gap:.9rem;justify-content:center}
-.login-form h1{text-align:center;font-size:1.6rem}
+.login-form h1{text-align:center;font-size:1.6rem;font-weight:500;letter-spacing:-.02em}
 .login-form .sub{text-align:center}
 @media (max-width:820px){
   .loginpane{grid-template-columns:1fr;max-width:460px}

@@ -188,7 +188,7 @@ export default function BidForm({ t, profile, onDone }) {
             </GlassButtonGroup>
             {!isSealed && best > 0 && !iLead && (
               <div className="row" style={{ gap: '.5rem', marginTop: '.6rem' }}>
-                <GlassButton size="md" material="tinted" className="border border-black/15 bg-white text-neutral-900"
+                <GlassButton size="md" material="tinted" className="border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)]"
                              disabled={!hasBase} onClick={() => quick('beat', 1)}>
                   ต่ำกว่าอันดับ 1 อยู่ 1%
                 </GlassButton>
@@ -258,7 +258,7 @@ export default function BidForm({ t, profile, onDone }) {
             ช่วงประมูลไม่ต้องแนบไฟล์ ปรับราคาได้ไม่จำกัดจนหมดเวลา · เอกสารส่งภายใน 3 วันหลังปิดประมูล
           </span>
           {/* ปุ่มเดียวของหน้าที่ใช้แก้วหยดน้ำ — ผู้ขายหยอดซ้ำบ่อย จึงแยกหยดกลับมาเองหลังส่งสำเร็จ */}
-          <GlassActionButton size="md" material="tinted" className="bg-blue-600 text-white"
+          <GlassActionButton size="md" material="tinted" className="bg-[var(--primary)] text-[var(--on-primary)]"
                              pendingLabel="กำลังส่งราคา" successLabel="ส่งราคาแล้ว"
                              errorLabel="ยังไม่ได้ส่ง · กดอีกครั้ง" resetAfter={1800}
                              onAction={submit}
