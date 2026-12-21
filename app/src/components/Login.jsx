@@ -34,9 +34,11 @@ export default function Login() {
             <img className="logo" src="/cjx-logo.png" alt="CJx" />
             <b style={{ fontFamily: 'var(--font-d)' }}>ระบบประมูลจัดซื้อ CJx</b>
           </div>
-          <span className="pill">Supplier e-Bidding Portal</span>
-          <h2>ยื่นราคา ติดตาม<br />และรู้ผล ในที่เดียว</h2>
-          <p>ประกาศเชิญประมูล กระดานราคาสด และเอกสารของบริษัทคุณ รวมอยู่ที่นี่</p>
+          <div className="hero-copy">
+            <span className="pill">Supplier e-Bidding Portal</span>
+            <h2>ยื่นราคา ติดตาม<br />และรู้ผล ในที่เดียว</h2>
+            <p>ประกาศเชิญประมูล กระดานราคาสด และเอกสารของบริษัทคุณ รวมอยู่ที่นี่</p>
+          </div>
           {/* การ์ดแก้วใสของชุด Liquid Glass — หักเหแสงขาว-เทาของแผงด้านหลัง */}
           <div className="hero-tiles">
             <GlassCard tint={0.35} blur={2} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>

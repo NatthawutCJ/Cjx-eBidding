@@ -5,6 +5,7 @@ import '../index.css'
 import BidForm from '../components/BidForm.jsx'
 import Board from '../components/Board.jsx'
 import Login from '../components/Login.jsx'
+import CreateTender from '../components/CreateTender.jsx'
 import TenderList from '../components/TenderList.jsx'
 import { Toasts, ICON } from '../components/bits.jsx'
 import { useState } from 'react'
@@ -48,6 +49,7 @@ function Shell() {
   const [role, setRole] = useState(new URLSearchParams(location.search).get('role') === 'buyer' ? 'buyer' : 'supplier')
   const [view, setView] = useState('list')
   const [screen, setScreen] = useState(new URLSearchParams(location.search).get('screen') || 'app')
+  const [creating, setCreating] = useState(screen === 'create')
   const items = NAV[role]
   const p = role === 'buyer' ? { ...profile, role: 'buyer', supplier_id: null, org: 'CJ Express', full_name: 'ฝ่ายจัดซื้อ' } : profile
   // ฝ่ายจัดซื้อเห็นชื่อบริษัทจริง (ผู้ขายเห็นเป็น null ตาม RLS)
@@ -56,6 +58,8 @@ function Shell() {
   if (screen === 'login') return <Login />
   return (
     <div className="shell">
+      {creating && <CreateTender suppliers={Object.entries(names).map(([id, name], i) => ({ id, code: `V-10${i}`, name }))}
+                                 onClose={() => setCreating(false)} onCreated={() => setCreating(false)} />}
       <aside className="side">
         <div className="brand">
           <img className="logo" src="/cjx-logo.png" alt="CJx" />
@@ -81,7 +85,7 @@ function Shell() {
         </div>
         <div className="page">
           {role === 'buyer' ? <>
-            <TenderList tenders={[t]} profile={p} onOpen={() => {}} onCreate={() => {}} />
+            <TenderList tenders={[t]} profile={p} onOpen={() => {}} onCreate={() => setCreating(true)} />
             <div className="split">
               <Board t={tb} profile={p} />
               <div className="card pad stack">
