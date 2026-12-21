@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { signIn, requestPasswordReset } from '../lib/api'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
+import BidPress from './BidPress.jsx'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -39,10 +40,11 @@ export default function Login() {
             <h2>ยื่นราคา ติดตาม<br />และรู้ผล ในที่เดียว</h2>
             <p>ประกาศเชิญประมูล กระดานราคาสด และเอกสารของบริษัทคุณ รวมอยู่ที่นี่</p>
           </div>
+          <BidPress />
           {/* การ์ดแก้วใสของชุด Liquid Glass — หักเหแสงขาว-เทาของแผงด้านหลัง */}
           <div className="hero-tiles">
-            <GlassCard tint={0.35} blur={2} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
-            <GlassCard tint={0.35} blur={2} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
+            <GlassCard tint={0.15} blur={1} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
+            <GlassCard tint={0.15} blur={1} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
           </div>
         </section>
 
