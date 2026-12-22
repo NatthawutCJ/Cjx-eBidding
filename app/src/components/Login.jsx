@@ -7,6 +7,12 @@ import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-
 import { beginLoginHold, cancelLoginHold } from '../lib/loginHold'
 import BidPress from './BidPress.jsx'
 
+// การ์ด 24 ชม./สด: แก้วใสไม่มีเนื้อขาว เห็นเป็นแก้วจากขอบสว่างกับเส้นขอบบาง
+const CLEAR = {
+  borderColor: '#ffffff', borderAlpha: 0.95, outlineColor: '#000000', outlineAlpha: 0.1, outlineWidth: 0.8,
+  dark: { tint: 0.04, tintColor: '#282828', borderColor: '#ffffff', borderAlpha: 0.28, outlineAlpha: 0.17 },
+}
+
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -72,8 +78,8 @@ export default function Login() {
           <BidPress />
           {/* การ์ดแก้วใสของชุด Liquid Glass — หักเหแสงขาว-เทาของแผงด้านหลัง */}
           <div className="hero-tiles">
-            <GlassCard tint={0.15} blur={1} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
-            <GlassCard tint={0.15} blur={1} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
+            <GlassCard tint={0} blur={0} optics={CLEAR} className="hero-tile rounded-2xl"><b>24 ชม.</b><span>ยื่นและปรับราคาได้จนปิดรับ</span></GlassCard>
+            <GlassCard tint={0} blur={0} optics={CLEAR} className="hero-tile rounded-2xl"><b>สด</b><span>กระดานราคาอัปเดตทันที</span></GlassCard>
           </div>
         </section>
 
