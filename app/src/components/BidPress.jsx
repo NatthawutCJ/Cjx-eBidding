@@ -1,35 +1,54 @@
-// ภาพเคลื่อนไหวในหน้าล็อกอิน: ใบเสนอราคา 4 ใบถูกฟิล์มใสห่อแล้วดูดอัดลง เหลือผู้ชนะรายเดียว
+// ภาพเคลื่อนไหวในหน้าล็อกอิน: มาสคอตเสนอราคา 4 แบบถูกฟิล์มใสห่อแล้วดูดอัดลง
+// เหลือมาสคอตผู้ชนะตัวเดียว ทุบค้อน 2 ที เหรียญเด้งออกมาทุกครั้งที่ค้อนโดนแท่น
 // (ต้นแบบท่าทาง: วิดีโอ "Compress" ของ Ben Gordon ที่ผู้ใช้ส่งมา — ทำเองด้วย CSS ไม่ได้ใช้ไฟล์ของเขา)
+// รูปมาสคอตมาจากไฟล์ที่ผู้ใช้ส่งมา ตัวที่ 5 แยกเป็นชั้น (แท่น / ตัว / แขน+ค้อน / เหรียญ) เพื่อให้ขยับได้
 // ตัวเลขเป็นตัวอย่างประกอบภาพ ไม่ได้มาจากงานจริง · เป็นภาพตกแต่ง จึงซ่อนจากโปรแกรมอ่านหน้าจอ
-const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
-const ICONS = {
-  box: <svg viewBox="0 0 24 24" {...S}><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" /><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" /></svg>,
-  cart: <svg viewBox="0 0 24 24" {...S}><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6" /><circle cx="9.5" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></svg>,
-  store: <svg viewBox="0 0 24 24" {...S}><path d="M4 9.5V20h16V9.5" /><path d="M3 9.5 4.8 4h14.4L21 9.5a2.6 2.6 0 0 1-4.5 1.6 2.6 2.6 0 0 1-4.5 0 2.6 2.6 0 0 1-4.5 0A2.6 2.6 0 0 1 3 9.5z" /><path d="M9.5 20v-5h5v5" /></svg>,
-  tag: <svg viewBox="0 0 24 24" {...S}><path d="M3.5 12.3V4.5a1 1 0 0 1 1-1h7.8l8.2 8.2a1.4 1.4 0 0 1 0 2l-6.8 6.8a1.4 1.4 0 0 1-2 0z" /><circle cx="8" cy="8" r="1.4" /></svg>,
-  gavel: <svg viewBox="0 0 24 24" {...S}><path d="M3.5 20.5h9" /><path d="M13.8 3.2l7 7" /><path d="M9.6 7.4l7 7" /><path d="M8.1 5.1l3.1-1.9 5 5-1.9 3.1z" /><path d="M11.2 10.5L5 16.7" /></svg>,
-}
+import bid1 from '../assets/mascot/bid-1.webp'
+import bid2 from '../assets/mascot/bid-2.webp'
+import bid3 from '../assets/mascot/bid-3.webp'
+import bid4 from '../assets/mascot/bid-4.webp'
+import winGround from '../assets/mascot/win-ground.webp'
+import winBody from '../assets/mascot/win-body.webp'
+import winGavel from '../assets/mascot/win-gavel.webp'
+import baht from '../assets/mascot/coin-baht.webp'
+import usd from '../assets/mascot/coin-usd.webp'
 
 const BIDS = [
-  ['box', 'ผู้เสนอราคา A', '฿3,820,000', 'tl'],
-  ['cart', 'ผู้เสนอราคา B', '฿3,700,000', 'tr'],
-  ['store', 'ผู้เสนอราคา C', '฿3,950,000', 'bl'],
-  ['tag', 'ผู้เสนอราคา D', '฿3,600,000', 'br'],
+  [bid1, 'ผู้เสนอราคา A', '฿3,820,000', 'tl'],
+  [bid2, 'ผู้เสนอราคา B', '฿3,700,000', 'tr'],
+  [bid3, 'ผู้เสนอราคา C', '฿3,950,000', 'bl'],
+  [bid4, 'ผู้เสนอราคา D', '฿3,600,000', 'br'],
+]
+
+// [รูป, ระยะแนวนอน, ความสูงที่เด้งขึ้น, หมุน] เป็น % ของขนาดเหรียญ · ชุดแรกเด้งตอนทุบทีที่ 1 ชุดหลังทีที่ 2
+const COINS = [
+  [baht, -480, -590, -260, 1], [usd, 50, -600, 300, 1], [baht, 290, -420, 220, 1], [usd, 180, -540, -200, 1],
+  [usd, -560, -580, -300, 2], [baht, -40, -600, 240, 2], [usd, 290, -450, 280, 2], [baht, 150, -560, -220, 2],
 ]
 
 export default function BidPress() {
   return (
     <div className="bp" aria-hidden="true">
-      {BIDS.map(([icon, who, price, pos]) => (
+      {BIDS.map(([img, who, price, pos]) => (
         <div key={pos} className={`bp-card ${pos}`}>
-          <i className="bp-ic">{ICONS[icon]}</i>
+          <img className="bp-mascot" src={img} alt="" />
           <span><small>{who}</small><b>{price}</b></span>
         </div>
       ))}
       <div className="bp-film" />
       <div className="bp-win">
-        <i className="bp-ic win">{ICONS.gavel}</i>
-        <span><small>ผู้ชนะ · ราคาต่ำสุด</small><b>฿3,600,000</b></span>
+        <div className="bp-hero">
+          <img src={winGround} alt="" />
+          <img className="bp-body" src={winBody} alt="" />
+          <div className="bp-lean"><img className="bp-gavel" src={winGavel} alt="" /></div>
+          <i className="bp-hit" />
+          {COINS.map(([img, x, y, r, hit], i) => (
+            <i key={i} className={`bp-coin h${hit}`} style={{ '--cx': `${x}%`, '--cy': `${y}%`, '--cr': `${r}deg` }}>
+              <img src={img} alt="" />
+            </i>
+          ))}
+        </div>
+        <span className="bp-price"><small>ผู้ชนะ · ราคาต่ำสุด</small><b>฿3,600,000</b></span>
       </div>
     </div>
   )

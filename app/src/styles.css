@@ -395,30 +395,28 @@ body{background:var(--ground);min-height:100vh}
 }
 @media (max-width:420px){.hero-tiles{grid-template-columns:1fr 1fr}.hero-tile span{font-size:.68rem}}
 
-/* ---------- ภาพเคลื่อนไหว "อัดราคา เหลือผู้ชนะเดียว" (BidPress) — วนทุก 9 วินาที ---------- */
-.bp{position:relative;height:178px;margin:0 auto;width:100%;max-width:400px;--bp-t:9s}
-.bp-card,.bp-win{position:absolute;display:flex;align-items:center;gap:.55rem;padding:.6rem .7rem;border-radius:14px;
-  background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.95);
+/* ---------- ภาพเคลื่อนไหว "อัดราคา เหลือผู้ชนะเดียว" (BidPress) — วนทุก 10 วินาที ----------
+   0-26% การ์ด 4 ใบ · 26-44% ฟิล์มห่อแล้วอัด · 44% มาสคอตผู้ชนะโผล่ · ค้อนโดนแท่นที่ 56% และ 74% (เหรียญเด้งเวลาเดียวกัน)
+   ทุกชิ้นใช้ความยาวรอบเดียวกัน (--bp-t) จังหวะจึงตรงกันเสมอ ถ้าแก้เวลาทุบ ต้องแก้ bp-gavel / bp-body / bp-hit / bp-coin ให้ตรงกัน */
+.bp{position:relative;height:196px;margin:0 auto;width:100%;max-width:400px;--bp-t:10s}
+.bp-card,.bp-price{border-radius:14px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.95);
   -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
   box-shadow:inset 0 1px 0 #fff,0 8px 22px -12px rgba(0,0,0,.22)}
-.bp-card{width:48%;height:72px}
-.bp-card.tl{left:0;top:0;--x:54%;--y:73%}
-.bp-card.tr{right:0;top:0;--x:-54%;--y:73%}
-.bp-card.bl{left:0;bottom:0;--x:54%;--y:-73%}
-.bp-card.br{right:0;bottom:0;--x:-54%;--y:-73%}
-.bp-card small,.bp-win small{display:block;font-size:.68rem;color:var(--ink-2);line-height:1.2}
-.bp-card b,.bp-win b{display:block;font-size:.95rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
-.bp-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface);
-  border:1px solid var(--line);color:var(--ink-2)}
-.bp-ic svg{width:18px;height:18px;vertical-align:0}
-.bp-ic.win{background:var(--good);border-color:var(--good);color:#fff}
+.bp-card{position:absolute;display:flex;align-items:center;gap:.45rem;padding:.4rem .5rem;width:48.5%;height:88px}
+.bp-card.tl{left:0;top:0;--x:53%;--y:61%}
+.bp-card.tr{right:0;top:0;--x:-53%;--y:61%}
+.bp-card.bl{left:0;bottom:0;--x:53%;--y:-61%}
+.bp-card.br{right:0;bottom:0;--x:-53%;--y:-61%}
+.bp-card small,.bp-price small{display:block;font-size:.68rem;color:var(--ink-2);line-height:1.2;white-space:nowrap}
+.bp-card b,.bp-price b{display:block;font-size:.92rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
+.bp-mascot{flex:none;width:66px;height:76px;object-fit:contain;object-position:50% 100%}
 .bp-card{animation:bp-card var(--bp-t) cubic-bezier(.6,0,.3,1) infinite}
 .bp-card.tr{animation-delay:.06s}.bp-card.bl{animation-delay:.12s}.bp-card.br{animation-delay:.18s}
 @keyframes bp-card{
   0%{opacity:0;transform:translateY(8px)}
-  7%,36%{opacity:1;transform:none}
-  54%{opacity:1;transform:translate(var(--x),var(--y)) scale(.52)}
-  60%,100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+  6%,26%{opacity:1;transform:none}
+  41%{opacity:1;transform:translate(var(--x),var(--y)) scale(.52)}
+  45%,100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
 /* ฟิล์มใสห่อการ์ดทั้งหมด แล้วถูกดูดอัดลง */
 .bp-film{position:absolute;inset:-8px;border-radius:20px;pointer-events:none;
   border:1.5px solid rgba(255,255,255,.98);
@@ -426,28 +424,77 @@ body{background:var(--ground);min-height:100vh}
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.04),0 10px 30px -14px rgba(0,0,0,.25);
   animation:bp-film var(--bp-t) cubic-bezier(.6,0,.3,1) infinite}
 @keyframes bp-film{
-  0%,28%{opacity:0;transform:scale(1.08)}
-  36%{opacity:1;transform:scale(1)}
-  46%{opacity:1;transform:scale(.7,.78) skewX(-2deg);border-radius:28px}
-  54%{opacity:1;transform:scale(.44,.5) skewX(2deg);border-radius:30px}
-  60%{opacity:0;transform:scale(.3,.34)}
-  100%{opacity:0;transform:scale(.3,.34)}}
-/* ผู้ชนะรายเดียวโผล่ออกมาตรงกลาง */
-.bp-win{left:50%;top:50%;width:62%;height:80px;translate:-50% -50%;background:rgba(255,255,255,.7);
-  border-color:color-mix(in srgb,var(--good) 35%,#fff);
+  0%,20%{opacity:0;transform:scale(1.08)}
+  26%{opacity:1;transform:scale(1)}
+  35%{opacity:1;transform:scale(.7,.78) skewX(-2deg);border-radius:28px}
+  41%{opacity:1;transform:scale(.44,.5) skewX(2deg);border-radius:30px}
+  45%,100%{opacity:0;transform:scale(.3,.34)}}
+/* มาสคอตผู้ชนะโผล่ออกมาตรงกลาง */
+.bp-win{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.7rem;
   animation:bp-win var(--bp-t) cubic-bezier(.3,1.4,.5,1) infinite}
-.bp-win .bp-ic{animation:bp-gavel var(--bp-t) ease-out infinite;transform-origin:70% 70%}
 @keyframes bp-win{
-  0%,57%{opacity:0;transform:scale(.55)}
-  64%{opacity:1;transform:scale(1.05)}
-  68%,92%{opacity:1;transform:scale(1)}
+  0%,43%{opacity:0;transform:scale(.45)}
+  48%{opacity:1;transform:scale(1.05)}
+  51%,95%{opacity:1;transform:scale(1)}
   100%{opacity:0;transform:scale(.96)}}
-@keyframes bp-gavel{0%,62%{transform:rotate(0)}66%{transform:rotate(-22deg)}70%{transform:rotate(6deg)}73%,100%{transform:rotate(0)}}
-:root[data-theme="dark"] .bp-card,:root[data-theme="dark"] .bp-win{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);box-shadow:none}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bp-card,:root:not([data-theme="light"]) .bp-win{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);box-shadow:none}
+.bp-hero{position:relative;flex:none;height:100%;aspect-ratio:464/496}
+.bp-hero>img,.bp-lean,.bp-gavel{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+/* ตัวเอนไปข้างหลังตอนง้าง แล้วพุ่งตามค้อน (หมุนรอบเท้า) · แขนกับค้อนหมุนรอบหัวไหล่ */
+.bp-body,.bp-lean{transform-origin:50% 86%;animation:bp-body var(--bp-t) infinite}
+.bp-gavel{transform-origin:29.7% 47.7%;animation:bp-gavel var(--bp-t) infinite}
+@keyframes bp-body{
+  0%,49%{transform:none;animation-timing-function:ease-out}
+  54%{transform:rotate(-5deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}
+  56%{transform:scale(1.03,.96);animation-timing-function:ease-out}
+  59%,67%{transform:none;animation-timing-function:ease-out}
+  72%{transform:rotate(-5deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}
+  74%{transform:scale(1.03,.96);animation-timing-function:ease-out}
+  77%,100%{transform:none}}
+@keyframes bp-gavel{
+  0%,49%{transform:none;animation-timing-function:ease-out}
+  54%{transform:rotate(-36deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}
+  56%{transform:none;animation-timing-function:ease-out}
+  57.2%{transform:rotate(-5deg);animation-timing-function:ease-in}
+  58.4%,67%{transform:none;animation-timing-function:ease-out}
+  72%{transform:rotate(-36deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}
+  74%{transform:none;animation-timing-function:ease-out}
+  75.2%{transform:rotate(-5deg);animation-timing-function:ease-in}
+  76.4%,100%{transform:none}}
+/* วงแรงกระแทกบนแท่น */
+.bp-hit{position:absolute;left:68.5%;top:84%;width:46%;aspect-ratio:3.2;translate:-50% -50%;border-radius:50%;
+  border:2px solid #e9a21f;opacity:0;animation:bp-hit var(--bp-t) ease-out infinite}
+@keyframes bp-hit{
+  0%,55.9%{opacity:0;transform:scale(.5)}56%{opacity:.9;transform:scale(.6)}60%{opacity:0;transform:scale(1.5)}
+  60.1%,73.9%{opacity:0;transform:scale(.5)}74%{opacity:.9;transform:scale(.6)}78%{opacity:0;transform:scale(1.5)}100%{opacity:0;transform:scale(1.5)}}
+/* เหรียญ: ชั้นนอกวิ่งแนวนอนความเร็วคงที่ ชั้นในขึ้นช้าลงแล้วตกเร็วขึ้น = วิถีโค้งแบบของจริง */
+.bp-coin{position:absolute;left:68.5%;top:80%;width:13%;aspect-ratio:1;margin:-6.5% 0 0 -6.5%;opacity:0}
+.bp-coin img{width:100%;height:100%;object-fit:contain;display:block}
+.bp-coin.h1{animation:bp-cx1 var(--bp-t) linear infinite}.bp-coin.h1 img{animation:bp-cy1 var(--bp-t) infinite}
+.bp-coin.h2{animation:bp-cx2 var(--bp-t) linear infinite}.bp-coin.h2 img{animation:bp-cy2 var(--bp-t) infinite}
+@keyframes bp-cx1{0%,55.9%{opacity:0;transform:none}56.2%{opacity:1}66%{opacity:1}69%,100%{opacity:0;transform:translateX(var(--cx))}}
+@keyframes bp-cx2{0%,73.9%{opacity:0;transform:none}74.2%{opacity:1}84%{opacity:1}87%,100%{opacity:0;transform:translateX(var(--cx))}}
+@keyframes bp-cy1{
+  0%,56%{transform:scale(.5);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  62%{transform:translateY(var(--cy)) rotate(calc(var(--cr)*.5));animation-timing-function:cubic-bezier(.6,0,.8,.4)}
+  69%,100%{transform:translateY(60%) rotate(var(--cr))}}
+@keyframes bp-cy2{
+  0%,74%{transform:scale(.5);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  80%{transform:translateY(var(--cy)) rotate(calc(var(--cr)*.5));animation-timing-function:cubic-bezier(.6,0,.8,.4)}
+  87%,100%{transform:translateY(60%) rotate(var(--cr))}}
+/* ป้ายราคาผู้ชนะ เด้งขึ้นตอนค้อนลงทีแรก */
+.bp-price{padding:.7rem .85rem;background:rgba(255,255,255,.7);border-color:color-mix(in srgb,var(--good) 35%,#fff);
+  animation:bp-price var(--bp-t) cubic-bezier(.3,1.5,.5,1) infinite}
+.bp-price small{color:var(--good);font-weight:600}
+.bp-price b{font-size:1.12rem}
+@keyframes bp-price{0%,55.5%{opacity:0;transform:scale(.6)}59%,73.8%{opacity:1;transform:scale(1)}75%{opacity:1;transform:scale(1.06)}77%,100%{opacity:1;transform:scale(1)}}
+:root[data-theme="dark"] .bp-card,:root[data-theme="dark"] .bp-price{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);box-shadow:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bp-card,:root:not([data-theme="light"]) .bp-price{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);box-shadow:none}
   :root:not([data-theme="light"]) .bp-film{border-color:rgba(255,255,255,.3);background:linear-gradient(125deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 40%,rgba(255,255,255,.08))}}
-/* ปิดภาพเคลื่อนไหว: โชว์ผู้ชนะค้างไว้ */
+/* ปิดภาพเคลื่อนไหว: โชว์มาสคอตผู้ชนะกับราคาค้างไว้ */
 @media (prefers-reduced-motion: reduce){
-  .bp-card,.bp-film{animation:none;opacity:0}
-  .bp-win,.bp-win .bp-ic{animation:none;opacity:1}}
-@media (max-width:820px){.bp{height:150px}.bp-card{height:62px}.bp-card b{font-size:.85rem}}
+  .bp *{animation:none!important}
+  .bp-card,.bp-film{opacity:0}}
+@media (max-width:820px){.bp{height:180px}.bp-card{height:80px;gap:.3rem;padding:.35rem .4rem}.bp-mascot{width:54px;height:68px}.bp-card b{font-size:.82rem}.bp-card small{font-size:.62rem}}
+@media (max-width:420px){.bp-card{gap:.2rem;padding:.3rem}.bp-mascot{width:44px;height:60px}.bp-card b{font-size:.76rem}.bp-card small{font-size:.58rem}
+  .bp-hero{height:88%}.bp-win{gap:.35rem}.bp-price{padding:.55rem .6rem}.bp-price b{font-size:.98rem}.bp-price small{font-size:.62rem}}
+@media (max-width:350px){.bp-mascot{width:34px;height:50px}.bp-card b{font-size:.68rem}.bp-hero{height:76%}.bp-price b{font-size:.85rem}}
