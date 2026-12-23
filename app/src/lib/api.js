@@ -133,7 +133,7 @@ export async function listSuppliers() {
 }
 
 export async function getTender(id) {
-  const [t, bids, events, count, hammer, myTarget, myHammer, internal] = await Promise.all([
+  const [t, bids, events, count, hammer, myTarget, myHammer, internal, extend] = await Promise.all([
     selectTender(cols => supabase.from('tenders').select(`${cols},
         tender_required_docs(id, label, sort),
         tender_files(id, file_name, file_path, size_bytes)`).eq('id', id).single()),
@@ -148,6 +148,7 @@ export async function getTender(id) {
     supabase.rpc('my_target_status', { p_tender: id }),
     supabase.rpc('my_hammer_state', { p_tender: id }),
     supabase.from('tender_internal').select('budget, target_price').eq('tender_id', id).maybeSingle(),
+    supabase.from('tender_events').select('id', { count: 'exact', head: true }).eq('tender_id', id).eq('kind', 'extend'),
   ])
   if (t.error) throw t.error
 
@@ -167,6 +168,7 @@ export async function getTender(id) {
     files: t.data.tender_files || [],
     bids: bidRows.map(b => ({ ...b, note: notes[b.id] ?? b.note ?? null })),   // RLS ตัดใบที่ยังไม่ควรเห็นออกให้แล้ว
     events: events.data || [],
+    extend_count: extend.count ?? 0,  // ต่อเวลาอัตโนมัติไปแล้วกี่ครั้ง (22_auto_extend.sql)
     bid_count: count.data ?? 0,       // จำนวนจริง แม้ยังไม่เห็นราคา
     hammer_supplier_id: hammer.data ?? null,
     my_target_met: myTarget.data ?? null,      // true/false/null — ไม่มีตัวเลขเป้าติดมา

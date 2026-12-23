@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getTender, subscribeTender, unsealTender, awardBid, declineInvite, attachBidFiles, uploadBidFiles,
          cancelTender, deleteTender, adminListUsers, listSuppliers } from '../lib/api'
 import { buildInvite, buildEml, downloadEml } from '../lib/inviteEmail'
 import { downloadCSV, tenderComparisonRows } from '../lib/csv'
-import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE } from '../lib/format'
+import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE, EXTEND_NOTE, EXTEND_MINUTES, MIN } from '../lib/format'
 import { ICON, TypeChip, StatusChip, Countdown, DocList, Req, toast } from './bits'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { useState as useLocalState } from 'react'
@@ -16,9 +16,32 @@ export default function TenderDetail({ id, profile, onBack }) {
   const isBuyer = profile.role === 'buyer'
 
   const load = () => getTender(id).then(setT).catch(e => setErr(e.message))
+  // โหลดซ้ำเบื้องหลัง: เน็ตสะดุดแค่ครั้งเดียวต้องไม่ทำให้หน้าประมูลหายไปตอนใกล้ปิดรับ
+  const refresh = () => getTender(id).then(setT).catch(() => {})
 
   useEffect(() => { load() }, [id])
-  useEffect(() => subscribeTender(id, () => load()), [id])   // เรียลไทม์: มีคนยื่น/ปรับราคา
+  useEffect(() => subscribeTender(id, () => refresh()), [id])   // เรียลไทม์: มีคนยื่น/ปรับราคา
+
+  // ใกล้ปิดรับ: ถามเวลาปิดซ้ำทุก 5 วิ เผื่อสัญญาณเรียลไทม์หลุด จะได้ไม่ขึ้นว่าปิดทั้งที่ระบบต่อเวลาให้แล้ว
+  // เลยเวลาไปแล้วถามต่ออีก 15 วิ (ราคาที่กดวินาทีสุดท้ายอาจเพิ่งบันทึกเสร็จ) แล้วหยุด
+  const closesAt = t && !t.awarded_bid_id && !t.cancelled_at ? new Date(t.closes_at).getTime() : null
+  useEffect(() => {
+    if (!closesAt) return
+    const id = setInterval(() => {
+      const left = closesAt - Date.now()
+      if (left < 90000 && left > -15000) refresh()
+    }, 5000)
+    return () => clearInterval(id)
+  }, [id, closesAt])
+
+  // เวลาปิดเลื่อนออกไป = บอกทุกคนที่เปิดหน้านี้อยู่
+  const lastClose = useRef(null)
+  useEffect(() => {
+    if (!closesAt) return
+    if (lastClose.current && closesAt > lastClose.current)
+      toast(`ต่อเวลาอีก ${EXTEND_MINUTES} นาที`, `มีการเสนอราคาในนาทีสุดท้าย — ปิดรับใหม่ ${clock(closesAt)}`, 'warn')
+    lastClose.current = closesAt
+  }, [closesAt])
 
   if (err) return <div className="page"><p className="muted">{err}</p></div>
   if (!t) return <div className="page"><p className="dim">กำลังโหลด…</p></div>
@@ -85,6 +108,8 @@ export default function TenderDetail({ id, profile, onBack }) {
           <span style={{ fontSize: '1.2rem' }}><Countdown t={t} /></span>
           <span className="dim">เปิดรับ {stamp(t.opens_at)}</span>
           <span className="dim">ปิดรับ {stamp(t.closes_at)}</span>
+          {t.extend_count > 0 && <span className="chip warn">ต่อเวลาแล้ว {t.extend_count} ครั้ง</span>}
+          {st === 'live' && <span className="dim" style={{ maxWidth: '19rem' }}>{EXTEND_NOTE}</span>}
         </div>
       </div>
 

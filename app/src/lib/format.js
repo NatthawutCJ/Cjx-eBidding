@@ -40,4 +40,10 @@ export const DOCS_GRACE_DAYS = 3
 // เอกสารบังคับมีแค่ใบเสนอราคา ส่วน Spec เป็นของแถมที่ช่วยให้จัดซื้อตัดสินใจได้เร็วขึ้น
 export const SPEC_NOTE = 'ถ้ามี Spec สินค้า / แคตตาล็อก / รายละเอียดทางเทคนิค โปรดแนบมาด้วย'
 export const docsDueAt = t => new Date(t.closes_at).getTime() + DOCS_GRACE_DAYS * DAY
+
+// ---------- ต่อเวลาอัตโนมัติ (ต้องตรงกับ c_window / c_extend ใน submit_bid() — 22_auto_extend.sql) ----------
+export const LAST_MINUTES = 1
+export const EXTEND_MINUTES = 5
+export const EXTEND_NOTE = `มีคนเสนอราคาใน ${LAST_MINUTES} นาทีสุดท้าย ระบบต่อเวลาให้อีก ${EXTEND_MINUTES} นาที จนไม่มีใครสู้แล้วจึงปิด`
+
 export const bidTotal = b => Number(b.total) || 0

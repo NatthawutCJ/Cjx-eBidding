@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createTender, uploadTenderFiles, tenderTimes } from '../lib/api'
-import { ext, kb, stamp, SPEC_NOTE } from '../lib/format'
+import { ext, kb, stamp, SPEC_NOTE, EXTEND_NOTE } from '../lib/format'
 import { ICON, toast } from './bits'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 
@@ -155,6 +155,7 @@ export default function CreateTender({ suppliers, onClose, onCreated }) {
             <p className="dim" style={{ marginTop: '.4rem' }}>
               ตั้งเวลาเปิดล่วงหน้าได้ — ผู้ขายจะเห็นประกาศและเอกสารก่อน แต่ยื่นราคาไม่ได้จนถึงเวลาเปิด
               (ระบบขึ้นสถานะ “ยังไม่เปิดรับ” และนับถอยหลังให้)
+              <br />กันปาดหน้า: {EXTEND_NOTE} (ใช้ทั้งงานปิดราคาและเปิดราคา)
             </p>
           </div>
 

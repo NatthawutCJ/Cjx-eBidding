@@ -3,7 +3,7 @@
 // เปิดใน Outlook จะเป็น "ร่าง" (X-Unsent) ตรวจแล้วกด Send ได้เลย
 // ส่งในนาม noreply.snp@ ได้เพราะผู้ใช้ฝ่ายจัดซื้อมีสิทธิ์ Send As บนกลุ่มนั้นใน M365
 // หน้าตาเดียวกับ app/scripts/send-test-email.mjs (ต้นแบบ) — แก้ที่นี่ถ้าจะเปลี่ยนอีเมลที่ใช้จริง
-import { stamp, kb, ext, DOCS_GRACE_DAYS, SPEC_NOTE, DAY, HOUR } from './format'
+import { stamp, kb, ext, DOCS_GRACE_DAYS, SPEC_NOTE, EXTEND_NOTE, DAY, HOUR } from './format'
 
 // "ปิดรับใน 3 วัน" อ่านง่ายกว่านาฬิกานับถอยหลังในอีเมล ซึ่งเปิดอ่านทีหลังได้
 const roughLeft = ms => ms >= DAY ? `${Math.floor(ms / DAY)} วัน` : ms >= HOUR ? `${Math.floor(ms / HOUR)} ชม.` : 'ไม่ถึง 1 ชม.'
@@ -183,6 +183,7 @@ export function buildInvite(t, app = window.location.origin) {
       ['ช่วงเวลาประมูล', opensAt
         ? `${esc(opensAt)} — <b>${esc(closesAt)}</b> (ตามเวลาระบบ)`
         : `ปิดรับ <b>${esc(closesAt)}</b> (ตามเวลาระบบ)`],
+      ['การต่อเวลา', EXTEND_NOTE],
       ...(t.description ? [['รายละเอียด', esc(t.description).replace(/\n/g, '<br>')]] : []),
       ...(t.remark ? [['หมายเหตุจากผู้ซื้อ', esc(t.remark).replace(/\n/g, '<br>')]] : []),
     ])}

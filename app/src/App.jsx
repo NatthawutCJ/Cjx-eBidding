@@ -97,6 +97,13 @@ function Shell({ profile }) {
   }, [profile.supplier_id])
 
   useEffect(() => { reload() }, [reload])
+  // หน้ารายการ: พอนาฬิกาของงานใดหมด ให้โหลดใหม่ เผื่อระบบต่อเวลาอัตโนมัติไปแล้ว
+  useEffect(() => {
+    const next = Math.min(...tenders.filter(t => statusOf(t) === 'live').map(t => new Date(t.closes_at).getTime()))
+    if (!Number.isFinite(next) || next - Date.now() > 86400000) return
+    const id = setTimeout(reload, next - Date.now() + 1500)
+    return () => clearTimeout(id)
+  }, [tenders, reload])
   useEffect(() => { if (isBuyer) listSuppliers().then(setSuppliers).catch(() => {}) }, [isBuyer])
 
   const open = id => { setTenderId(id); setView('detail'); window.scrollTo(0, 0) }

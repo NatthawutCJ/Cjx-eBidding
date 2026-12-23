@@ -526,6 +526,13 @@ declare
   v_total numeric := 0;
   v_missing int;
   v_is_new boolean;
+  v_old_total numeric;
+  v_new_close timestamptz;
+  v_round int;
+  -- กันปาดหน้านาทีสุดท้าย: ยื่น/ลดราคาในช่วง c_window ก่อนปิดรับ = เลื่อนเวลาปิดออกไปอีก c_extend
+  -- แก้ตัวเลขที่นี่ แล้วแก้ LAST_MINUTES / EXTEND_MINUTES ใน src/lib/format.js ให้ตรงกัน
+  c_window constant interval := interval '1 minute';
+  c_extend constant interval := interval '5 minutes';
 begin
   if v_supplier is null then
     raise exception 'บัญชีนี้ไม่ใช่ผู้ขาย จึงยื่นราคาไม่ได้';
@@ -534,17 +541,22 @@ begin
     raise exception 'กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน เพื่อไม่ให้ผู้อื่นยื่นราคาในนามบริษัทของท่านได้';
   end if;
 
-  select * into v_t from public.tenders where id = p_tender;
+  -- ล็อกแถวประกาศ: ราคาที่เข้ามาพร้อมกันต้องต่อคิว จึงอ่านเวลาปิดล่าสุดเสมอ
+  -- (ไม่ต่อเวลาซ้อน 2 รอบจากสองรายที่กดพร้อมกัน และชนกับการเปิดซองไม่ได้)
+  select * into v_t from public.tenders where id = p_tender for update;
   if v_t.id is null then raise exception 'ไม่พบประกาศนี้'; end if;
   if not public.is_invited(p_tender) then
     raise exception 'บริษัทของท่านไม่ได้รับเชิญในงานนี้';
   end if;
   if now() < v_t.opens_at then raise exception 'ยังไม่ถึงเวลาเปิดรับราคา'; end if;
-  if now() > v_t.closes_at then raise exception 'ปิดรับราคาแล้ว (%)', to_char(v_t.closes_at,'DD Mon YY HH24:MI'); end if;
+  if now() > v_t.closes_at then raise exception 'ปิดรับราคาแล้ว (%)', to_char(v_t.closes_at at time zone 'Asia/Bangkok','DD Mon YY HH24:MI'); end if;
+  if v_t.unsealed_at is not null then raise exception 'เปิดซองแล้ว จึงยื่นราคาเพิ่มไม่ได้'; end if;
   if v_t.awarded_bid_id is not null then raise exception 'ประกาศผลผู้ชนะแล้ว'; end if;
+  if v_t.cancelled_at is not null then raise exception 'ประกาศนี้ถูกยกเลิกแล้ว'; end if;
 
   select * into v_bid from public.bids where tender_id = p_tender and supplier_id = v_supplier;
   v_is_new := v_bid.id is null;
+  v_old_total := v_bid.total;
 
   -- ทุกรายการต้องมีราคา
   select count(*) into v_missing
@@ -611,6 +623,24 @@ begin
          true
   from public.suppliers s where s.id = v_supplier;
 
+  -- ---------- ต่อเวลาอัตโนมัติ ----------
+  -- นับเฉพาะใบแรกหรือราคาที่ "ลดลง" จากของตัวเอง กดซ้ำราคาเดิม/ขึ้นราคาเพื่อยื้อเวลาไม่ได้
+  -- ตั้งใจไม่เทียบกับราคาของรายอื่น เพราะงานปิดราคาจะเผลอบอกว่าใบไหนแซงขึ้นนำ
+  if v_t.closes_at - now() <= c_window and (v_is_new or v_total < v_old_total) then
+    v_new_close := v_t.closes_at + c_extend;
+    update public.tenders set closes_at = v_new_close where id = p_tender;
+
+    select count(*) + 1 into v_round
+    from public.tender_events where tender_id = p_tender and kind = 'extend';
+
+    -- ทุกรายเห็นบรรทัดนี้ จึงห้ามมีชื่อบริษัท ราคา หรือ actor_id ของผู้ที่ทำให้ต่อเวลา
+    insert into public.tender_events (tender_id, actor_id, kind, message, buyer_only)
+    values (p_tender, null, 'extend',
+            'ต่อเวลาอัตโนมัติ ' || extract(minute from c_extend)::int || ' นาที (ครั้งที่ ' || v_round
+            || ') มีการเสนอราคาในนาทีสุดท้าย — ปิดรับใหม่ '
+            || to_char(v_new_close at time zone 'Asia/Bangkok','DD Mon YY HH24:MI:SS'), false);
+  end if;
+
   return v_bid.id;
 end $$;
 
@@ -620,12 +650,13 @@ returns void language plpgsql security definer set search_path = public as $$
 declare v_t public.tenders; v_n int;
 begin
   if not public.is_buyer() then raise exception 'เฉพาะฝ่ายจัดซื้อเท่านั้น'; end if;
-  select * into v_t from public.tenders where id = p_tender;
+  -- ล็อกแถว: ถ้ามีราคานาทีสุดท้ายกำลังบันทึกอยู่ ต้องรอให้รู้ก่อนว่าเวลาถูกต่อหรือไม่
+  select * into v_t from public.tenders where id = p_tender for update;
   if v_t.id is null then raise exception 'ไม่พบประกาศนี้'; end if;
   if v_t.type <> 'sealed' then raise exception 'งานนี้เป็นแบบเปิดราคา ไม่ต้องเปิดซอง'; end if;
   if v_t.unsealed_at is not null then raise exception 'เปิดซองไปแล้วเมื่อ %', v_t.unsealed_at; end if;
   if now() <= v_t.closes_at then
-    raise exception 'เปิดซองได้หลังเวลาปิดรับเท่านั้น (ปิดรับ %)', to_char(v_t.closes_at,'DD Mon YY HH24:MI');
+    raise exception 'เปิดซองได้หลังเวลาปิดรับเท่านั้น (ปิดรับ %)', to_char(v_t.closes_at at time zone 'Asia/Bangkok','DD Mon YY HH24:MI');
   end if;
 
   update public.tenders set unsealed_at = now(), unsealed_by = auth.uid() where id = p_tender;
