@@ -13,6 +13,7 @@ import BuyerDashboard from './components/BuyerDashboard.jsx'
 import CreateTender from './components/CreateTender.jsx'
 import ChangePassword from './components/ChangePassword.jsx'
 import AdminUsers from './components/AdminUsers.jsx'
+import CheerMascot from './components/CheerMascot.jsx'
 
 // [view, ชื่อเมนู, ไอคอน, ชื่อสั้นสำหรับแถบล่างบนมือถือ]
 const NAV = {
@@ -146,6 +147,7 @@ function Shell({ profile }) {
                        'aria-label': i.badge ? `${i.label} (กำลังเปิด ${i.badge})` : i.label,
                      }))} />
         </nav>
+        <CheerMascot />
         <div className="whoami">
           <div className="row" style={{ gap: '.5rem', flexWrap: 'nowrap' }}>
             <span className="avatar">{profile.org.replace(/^(บจก\.|หจก\.)\s*/, '').slice(0, 2)}</span>

@@ -1,5 +1,6 @@
 // หน้าตรวจหน้าตาปุ่มแก้วโดยไม่ต้องล็อกอิน — ใช้ตอน `npm run dev` เท่านั้น
 // ไม่ถูก build ขึ้นเว็บจริง (vite build อ่านแค่ index.html)
+import CheerMascot from '../components/CheerMascot.jsx'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
 import BidForm from '../components/BidForm.jsx'
@@ -71,6 +72,7 @@ function Shell() {
                      options={items.map(([value, label, icon]) => ({ value, icon,
                        label: value === 'list' ? <>{label} <span className="badge">1</span></> : label }))} />
         </nav>
+        <CheerMascot />
         <div className="whoami">
           <b style={{ fontSize: '.82rem' }}>{p.org}</b><span className="dim">{p.full_name}</span>
           <button className="btn sm block" onClick={() => { setRole(role === 'buyer' ? 'supplier' : 'buyer'); setView('list') }}>

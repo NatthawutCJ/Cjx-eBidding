@@ -499,3 +499,59 @@ body{background:var(--ground);min-height:100vh}
 @media (max-width:420px){.bp-card{gap:.2rem;padding:.3rem}.bp-mascot{width:44px;height:60px}.bp-card b{font-size:.76rem}.bp-card small{font-size:.58rem}
   .bp-hero{height:88%}.bp-win{gap:.35rem}.bp-price{padding:.55rem .6rem}.bp-price b{font-size:.98rem}.bp-price small{font-size:.62rem}}
 @media (max-width:350px){.bp-mascot{width:34px;height:50px}.bp-card b{font-size:.68rem}.bp-hero{height:76%}.bp-price b{font-size:.85rem}}
+
+/* ---------- น้องเชียร์ในเมนูข้าง (CheerMascot) ----------
+   รอบเดียว --ch-t = กระโดด 4 ที (3 ทีเล็ก แล้วทีที่ 4 สูงสุดพร้อมกระดาษสีพุ่งจากพู่)
+   ch-hop / ch-shadow / ch-bit ใช้รอบเดียวกัน ถ้าแก้จังหวะต้องแก้ให้ตรงกัน · พื้นที่เตี้ยกว่า 130px ซ่อนเอง */
+.cheer{flex:1 1 0;min-height:0;container-type:size;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;user-select:none}
+.cheer + .whoami{margin-top:0}
+.ch-stage{position:relative;isolation:isolate;aspect-ratio:470/494;height:min(100cqh - 26px,190px);--ch-t:3.6s}
+@container (max-height:130px){.ch-stage{display:none}}
+.ch-stage img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.ch-hop{position:absolute;inset:0;z-index:1;transform-origin:42% 92%;animation:ch-hop var(--ch-t) infinite}
+@keyframes ch-hop{
+  0%,100%{transform:scale(1.04,.95);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  10%{transform:translateY(-5%) rotate(-4deg) scale(.98,1.03);animation-timing-function:cubic-bezier(.6,0,.8,.4)}
+  20%{transform:scale(1.04,.95);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  30%{transform:translateY(-5%) rotate(4deg) scale(.98,1.03);animation-timing-function:cubic-bezier(.6,0,.8,.4)}
+  40%{transform:scale(1.04,.95);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  50%{transform:translateY(-5%) rotate(-4deg) scale(.98,1.03);animation-timing-function:cubic-bezier(.6,0,.8,.4)}
+  60%,64%{transform:scale(1.09,.89);animation-timing-function:cubic-bezier(.15,.75,.35,1)}
+  77%{transform:translateY(-12%) rotate(3deg) scale(.96,1.06);animation-timing-function:cubic-bezier(.6,0,.85,.4)}
+  90%{transform:scale(1.09,.89);animation-timing-function:ease-out}
+  95%{transform:scale(.99,1.02)}
+}
+.ch-shadow{position:absolute;left:29%;width:45%;top:88.5%;height:7%;border-radius:50%;background:color-mix(in srgb,var(--ink) 13%,transparent);
+  animation:ch-shadow var(--ch-t) infinite}
+@keyframes ch-shadow{
+  0%,20%,40%,60%,64%,90%,100%{transform:none;opacity:1}
+  10%,30%,50%{transform:scaleX(.86);opacity:.75}
+  77%{transform:scaleX(.68);opacity:.5}
+}
+.ch-arm{transform-origin:26% 45%;animation:ch-arm .36s ease-in-out infinite alternate}
+@keyframes ch-arm{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+.ch-leg{transform-origin:56.6% 74%;animation:ch-leg .72s ease-in-out infinite alternate}
+@keyframes ch-leg{from{transform:rotate(9deg)}to{transform:rotate(-13deg)}}
+.ch-sound{transform-origin:80% 28%;animation:ch-sound .72s ease-out infinite}
+@keyframes ch-sound{0%{transform:scale(.8);opacity:0}30%{transform:scale(1);opacity:1}70%{transform:scale(1.07);opacity:1}100%{transform:scale(1.16);opacity:0}}
+.ch-note{animation:ch-note 2.7s ease-in-out infinite}
+.ch-note.n1{transform-origin:68% 13%}
+.ch-note.n2{transform-origin:82% 50%;animation-delay:-.9s}
+.ch-note.n3{transform-origin:20% 66%;animation-delay:-1.8s}
+@keyframes ch-note{
+  0%{transform:translateY(7%) rotate(-10deg) scale(.6);opacity:0}
+  25%{transform:translateY(2%) rotate(7deg);opacity:1}
+  60%{transform:translateY(-3%) rotate(-7deg);opacity:1}
+  100%{transform:translateY(-9%) rotate(8deg) scale(.9);opacity:0}
+}
+.ch-star{transform-origin:14.8% 51.5%;animation:ch-star 1.44s ease-in-out infinite}
+@keyframes ch-star{0%,100%{transform:scale(.45) rotate(0);opacity:.35}50%{transform:scale(1.15) rotate(45deg);opacity:1}}
+.ch-bit{position:absolute;left:16%;top:18%;width:5px;height:8px;border-radius:1px;opacity:0;animation:ch-bit var(--ch-t) infinite}
+@keyframes ch-bit{
+  0%,68%{transform:none;opacity:0;animation-timing-function:cubic-bezier(.15,.7,.4,1)}
+  70%{opacity:1}
+  80%{transform:translate(calc(var(--x)*.7),var(--y)) rotate(calc(var(--r)*.5));opacity:1;animation-timing-function:cubic-bezier(.5,0,.8,.6)}
+  96%{transform:translate(var(--x),34px) rotate(var(--r));opacity:1}
+  100%{transform:translate(var(--x),46px) rotate(var(--r));opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.cheer *{animation:none!important}}
