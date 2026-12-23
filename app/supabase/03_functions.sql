@@ -275,15 +275,20 @@ begin
   if not public.is_buyer() then raise exception 'เฉพาะฝ่ายจัดซื้อเท่านั้น'; end if;
   select * into v_b from public.bids where id = p_bid;
   if v_b.id is null then raise exception 'ไม่พบใบเสนอราคานี้'; end if;
-  select * into v_t from public.tenders where id = v_b.tender_id;
+  -- ล็อกแถว: ถ้ามีราคานาทีสุดท้ายกำลังบันทึกอยู่ ต้องรอให้รู้ก่อนว่าเวลาถูกต่อหรือไม่
+  select * into v_t from public.tenders where id = v_b.tender_id for update;
   if v_t.awarded_bid_id is not null then raise exception 'ประกาศผู้ชนะไปแล้ว'; end if;
+  if now() <= v_t.closes_at then
+    raise exception 'อนุมัติผู้ชนะได้หลังเวลาปิดรับเท่านั้น (ปิดรับ %)', to_char(v_t.closes_at at time zone 'Asia/Bangkok','DD Mon YY HH24:MI');
+  end if;
   if not public.can_see_prices(v_t.id) then
     raise exception 'ต้องเปิดซองก่อนจึงจะประกาศผู้ชนะได้';
   end if;
+  -- อ่านใบซ้ำหลังได้ล็อก ราคาในประวัติจะได้เป็นราคาสุดท้ายจริง
+  select * into v_b from public.bids where id = p_bid;
 
   update public.tenders
-     set awarded_bid_id = p_bid, awarded_at = now(), awarded_by = auth.uid(),
-         closes_at = least(closes_at, now())
+     set awarded_bid_id = p_bid, awarded_at = now(), awarded_by = auth.uid()
    where id = v_t.id;
 
   insert into public.tender_events (tender_id, actor_id, kind, message, buyer_only)

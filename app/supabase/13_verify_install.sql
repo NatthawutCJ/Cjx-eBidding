@@ -27,8 +27,9 @@ from (
             when 'กติกา' then exists (
               select 1 from pg_proc p
               join pg_namespace n on n.oid = p.pronamespace
-              where n.nspname = 'public' and p.proname = 'submit_bid'
-                and pg_get_functiondef(p.oid) like '%c_extend%')
+              where n.nspname = 'public'
+                and ((v.file like '22%' and p.proname = 'submit_bid' and pg_get_functiondef(p.oid) like '%c_extend%')
+                  or (v.file like '23%' and p.proname = 'award_bid'  and pg_get_functiondef(p.oid) like '%now() <= v_t.closes_at%')))
             else exists (
               select 1 from information_schema.columns
               where table_schema = 'public'
@@ -75,7 +76,9 @@ from (
     ('คอลัมน์',  'tender_internal.budget',           '12_hide_budget.sql',   true),
     ('คอลัมน์',  'tenders.budget',                   '12_hide_budget.sql',   false),
     -- ต่อเวลาอัตโนมัติเมื่อมีราคาในนาทีสุดท้าย
-    ('กติกา',    'ต่อเวลาอัตโนมัติ',                    '22_auto_extend.sql',   true)
+    ('กติกา',    'ต่อเวลาอัตโนมัติ',                    '22_auto_extend.sql',   true),
+    -- อนุมัติผู้ชนะได้หลังปิดรับราคาเท่านั้น
+    ('กติกา',    'อนุมัติหลังปิดรับ',                   '23_award_after_close.sql', true)
   ) as v(kind, name, file, want)
 ) e
 order by e.ok, e.file, e.name;

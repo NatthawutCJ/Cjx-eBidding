@@ -3,7 +3,7 @@ import { getTender, subscribeTender, unsealTender, awardBid, declineInvite, atta
          cancelTender, deleteTender, adminListUsers, listSuppliers } from '../lib/api'
 import { buildInvite, buildEml, downloadEml } from '../lib/inviteEmail'
 import { downloadCSV, tenderComparisonRows } from '../lib/csv'
-import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE, EXTEND_NOTE, EXTEND_MINUTES, MIN } from '../lib/format'
+import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE, EXTEND_NOTE, EXTEND_MINUTES, DAY } from '../lib/format'
 import { ICON, TypeChip, StatusChip, Countdown, DocList, Req, toast } from './bits'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { useState as useLocalState } from 'react'
@@ -34,6 +34,16 @@ export default function TenderDetail({ id, profile, onBack }) {
     return () => clearInterval(id)
   }, [id, closesAt])
 
+  // ถึงเวลาเปิด/ปิดรับพอดี: โหลดใหม่ทันที ฟอร์มยื่นราคาและปุ่มอนุมัติจะปลดล็อกเองด้วยราคาล่าสุด ไม่ต้องรีเฟรช
+  const opensAt = closesAt ? new Date(t.opens_at).getTime() : null
+  useEffect(() => {
+    if (!closesAt) return
+    const timers = [opensAt, closesAt].map(at => at - Date.now())
+      .filter(left => left > 0 && left < DAY)          // setTimeout รับได้ไม่เกิน ~24 วัน
+      .map(left => setTimeout(refresh, left + 300))
+    return () => timers.forEach(clearTimeout)
+  }, [id, opensAt, closesAt])
+
   // เวลาปิดเลื่อนออกไป = บอกทุกคนที่เปิดหน้านี้อยู่
   const lastClose = useRef(null)
   useEffect(() => {
@@ -51,6 +61,8 @@ export default function TenderDetail({ id, profile, onBack }) {
   const bids = [...t.bids].sort((a, b) => a.total - b.total)
   const best = bids.length ? Number(bids[0].total) : 0
   const hamId = t.hammer_supplier_id
+  // ยังรับราคาอยู่ (หรือยังไม่เปิดรับ) = อนุมัติผู้ชนะไม่ได้ — ฐานข้อมูลตรวจซ้ำใน award_bid()
+  const biddingOpen = st === 'live' || st === 'scheduled'
   const hasBudget = t.budget != null   // ฝ่ายจัดซื้อเท่านั้น — ผู้ขายได้ null มาจาก RLS
 
   const act = async (fn, okTitle, okText) => {
@@ -262,10 +274,12 @@ export default function TenderDetail({ id, profile, onBack }) {
               )}
               {st !== 'awarded' && canSee && bids.length > 0 && (
                 <>
-                  <GlassButton size="md" material="tinted" className="bg-emerald-600 text-white w-full" icon={hamId ? ICON.gavel : undefined} iconPosition="start"
+                  <GlassButton size="md" material="tinted" className="bg-emerald-600 text-white w-full" icon={biddingOpen ? ICON.lock : hamId ? ICON.gavel : undefined} iconPosition="start"
+                          disabled={biddingOpen}
                           onClick={() => act(() => awardBid(bids[0].id), 'อนุมัติผู้ชนะแล้ว', bids[0].suppliers?.name)}>
-                    อนุมัติผู้ชนะ — {bids[0].suppliers?.name}
+                    {biddingOpen ? 'อนุมัติผู้ชนะ (รอปิดรับราคา)' : <>อนุมัติผู้ชนะ — {bids[0].suppliers?.name}</>}
                   </GlassButton>
+                  {biddingOpen && <p className="dim">อนุมัติได้หลังปิดรับราคาเท่านั้น ถ้ามีการต่อเวลา ปุ่มจะปลดล็อกเมื่อปิดรับจริง</p>}
                   <p className="dim">ราคาต่ำสุด {baht(best)}{hasBudget && ' · ประหยัดจากงบ ' + baht(t.budget - best)}
                     {t.target_price != null && (hamId ? ' · ถึงราคาคาดหวังแล้ว' : ' · ยังไม่ถึงราคาคาดหวัง')}</p>
                   {(bids[0].bid_files || []).length < t.required_docs.length && (
