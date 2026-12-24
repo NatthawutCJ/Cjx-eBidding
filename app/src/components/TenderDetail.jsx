@@ -3,7 +3,7 @@ import { getTender, subscribeTender, unsealTender, awardBid, declineInvite, atta
          cancelTender, deleteTender, adminListUsers, listSuppliers } from '../lib/api'
 import { buildInvite, buildEml, downloadEml } from '../lib/inviteEmail'
 import { downloadCSV, tenderComparisonRows } from '../lib/csv'
-import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE, EXTEND_NOTE, EXTEND_MINUTES, DAY } from '../lib/format'
+import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOCS_GRACE_DAYS, SPEC_NOTE, extendNote, DAY, MIN } from '../lib/format'
 import { ICON, TypeChip, StatusChip, Countdown, DocList, Req, toast } from './bits'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { useState as useLocalState } from 'react'
@@ -50,7 +50,7 @@ export default function TenderDetail({ id, profile, onBack }) {
   useEffect(() => {
     if (!closesAt) return
     if (lastClose.current && closesAt > lastClose.current)
-      toast(`ต่อเวลาอีก ${EXTEND_MINUTES} นาที`, `มีการเสนอราคาในนาทีสุดท้าย — ปิดรับใหม่ ${clock(closesAt)}`, 'warn')
+      toast(`ต่อเวลาอีก ${Math.max(1, Math.round((closesAt - lastClose.current) / MIN))} นาที`, `ปิดรับใหม่ ${clock(closesAt)}`, 'warn')
     lastClose.current = closesAt
   }, [closesAt])
 
@@ -122,7 +122,7 @@ export default function TenderDetail({ id, profile, onBack }) {
           <span className="dim">เปิดรับ {stamp(t.opens_at)}</span>
           <span className="dim">ปิดรับ {stamp(t.closes_at)}</span>
           {t.extend_count > 0 && <span className="chip warn">ต่อเวลาแล้ว {t.extend_count} ครั้ง</span>}
-          {st === 'live' && <span className="dim" style={{ maxWidth: '19rem' }}>{EXTEND_NOTE}</span>}
+          {st === 'live' && <span className="dim" style={{ maxWidth: '19rem' }}>{extendNote(t.opens_at, t.closes_at)}</span>}
         </div>
       </div>
 

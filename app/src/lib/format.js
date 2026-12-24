@@ -41,10 +41,16 @@ export const DOCS_GRACE_DAYS = 3
 export const SPEC_NOTE = 'ถ้ามี Spec สินค้า / แคตตาล็อก / รายละเอียดทางเทคนิค โปรดแนบมาด้วย'
 export const docsDueAt = t => new Date(t.closes_at).getTime() + DOCS_GRACE_DAYS * DAY
 
-// ---------- ต่อเวลาอัตโนมัติ (ต้องตรงกับ c_window / c_extend ใน submit_bid() — 22_auto_extend.sql) ----------
+// ---------- ต่อเวลาอัตโนมัติ (ต้องตรงกับ c_window / c_extend / c_max ใน submit_bid() — 24_extend_cap.sql) ----------
 export const LAST_MINUTES = 1
 export const EXTEND_MINUTES = 5
-export const EXTEND_NOTE = `มีคนเสนอราคาใน ${LAST_MINUTES} นาทีสุดท้าย ระบบต่อเวลาให้อีก ${EXTEND_MINUTES} นาที จนไม่มีใครสู้แล้วจึงปิด`
+export const MAX_MINUTES = 60          // ต่อเวลาได้ไม่เกินกี่นาทีนับจากเวลาเปิดรับ
+export function extendNote(opensAt, closesAt) {
+  const cap = new Date(opensAt || Date.now()).getTime() + MAX_MINUTES * MIN
+  if (closesAt && new Date(closesAt).getTime() >= cap)
+    return `ปิดรับ ${stamp(closesAt)} แน่นอน ไม่มีการต่อเวลา (ต่อเวลาได้ไม่เกิน ${MAX_MINUTES} นาทีจากเวลาเปิดรับ)`
+  return `มีคนเสนอราคาใน ${LAST_MINUTES} นาทีสุดท้าย ระบบต่อเวลาให้อีก ${EXTEND_MINUTES} นาที จนไม่มีใครสู้ แต่ปิดรับไม่เกิน ${stamp(cap)} (${MAX_MINUTES} นาทีจากเวลาเปิดรับ)`
+}
 
 export const bidTotal = b => Number(b.total) || 0
 
