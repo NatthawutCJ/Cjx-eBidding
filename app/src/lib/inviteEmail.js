@@ -183,7 +183,7 @@ export function buildInvite(t, app = window.location.origin) {
       ['ช่วงเวลาประมูล', opensAt
         ? `${esc(opensAt)} — <b>${esc(closesAt)}</b> (ตามเวลาระบบ)`
         : `ปิดรับ <b>${esc(closesAt)}</b> (ตามเวลาระบบ)`],
-      ['การต่อเวลา', extendNote(t.opens_at, t.closes_at)],
+      ['การต่อเวลา', extendNote(t.closes_at, t.extend_count)],
       ...(t.description ? [['รายละเอียด', esc(t.description).replace(/\n/g, '<br>')]] : []),
       ...(t.remark ? [['หมายเหตุจากผู้ซื้อ', esc(t.remark).replace(/\n/g, '<br>')]] : []),
     ])}

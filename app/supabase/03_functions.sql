@@ -132,8 +132,9 @@ declare
   -- แก้ตัวเลขที่นี่ แล้วแก้ LAST_MINUTES / EXTEND_MINUTES ใน src/lib/format.js ให้ตรงกัน
   c_window constant interval := interval '1 minute';
   c_extend constant interval := interval '5 minutes';
-  -- เพดาน: ต่อเวลาได้ไม่เกิน c_max นับจากเวลาเปิดรับ (แก้ MAX_MINUTES ใน format.js ให้ตรงกัน)
-  c_max    constant interval := interval '60 minutes';
+  -- เพดาน: ต่อรวมกันได้ไม่เกิน 60 นาทีหลังเวลาปิดที่ตั้งไว้ = 12 รอบ รอบละ 5 นาที
+  -- (แก้ MAX_ROUNDS ใน format.js ให้ตรงกัน)
+  c_rounds constant int := 12;
 begin
   if v_supplier is null then
     raise exception 'บัญชีนี้ไม่ใช่ผู้ขาย จึงยื่นราคาไม่ได้';
@@ -227,14 +228,14 @@ begin
   -- ---------- ต่อเวลาอัตโนมัติ ----------
   -- นับเฉพาะใบแรกหรือราคาที่ "ลดลง" จากของตัวเอง กดซ้ำราคาเดิม/ขึ้นราคาเพื่อยื้อเวลาไม่ได้
   -- ตั้งใจไม่เทียบกับราคาของรายอื่น เพราะงานปิดราคาจะเผลอบอกว่าใบไหนแซงขึ้นนำ
-  -- ถึงเพดานแล้ว (หรือตั้งเวลาปิดไว้เกินเพดานตั้งแต่แรก) = ปิดตามเวลาที่ตั้งไว้ ไม่ต่ออีก
-  if v_t.closes_at - now() <= c_window and v_t.closes_at < v_t.opens_at + c_max
-     and (v_is_new or v_total < v_old_total) then
-    v_new_close := least(v_t.closes_at + c_extend, v_t.opens_at + c_max);
-    update public.tenders set closes_at = v_new_close where id = p_tender;
+  select count(*) + 1 into v_round
+  from public.tender_events where tender_id = p_tender and kind = 'extend';
 
-    select count(*) + 1 into v_round
-    from public.tender_events where tender_id = p_tender and kind = 'extend';
+  -- ต่อครบ c_rounds แล้ว = ปิดตามเวลาปัจจุบัน ไม่ต่ออีก
+  if v_t.closes_at - now() <= c_window and v_round <= c_rounds
+     and (v_is_new or v_total < v_old_total) then
+    v_new_close := v_t.closes_at + c_extend;
+    update public.tenders set closes_at = v_new_close where id = p_tender;
 
     -- ทุกรายเห็นบรรทัดนี้ จึงห้ามมีชื่อบริษัท ราคา หรือ actor_id ของผู้ที่ทำให้ต่อเวลา
     insert into public.tender_events (tender_id, actor_id, kind, message, buyer_only)
@@ -242,7 +243,7 @@ begin
             'ต่อเวลาอัตโนมัติ (ครั้งที่ ' || v_round
             || ') มีการเสนอราคาในนาทีสุดท้าย — ปิดรับใหม่ '
             || to_char(v_new_close at time zone 'Asia/Bangkok','DD Mon YY HH24:MI:SS')
-            || case when v_new_close >= v_t.opens_at + c_max then ' (รอบสุดท้าย)' else '' end, false);
+            || case when v_round = c_rounds then ' (รอบสุดท้าย)' else '' end, false);
   end if;
 
   return v_bid.id;

@@ -41,15 +41,16 @@ export const DOCS_GRACE_DAYS = 3
 export const SPEC_NOTE = 'ถ้ามี Spec สินค้า / แคตตาล็อก / รายละเอียดทางเทคนิค โปรดแนบมาด้วย'
 export const docsDueAt = t => new Date(t.closes_at).getTime() + DOCS_GRACE_DAYS * DAY
 
-// ---------- ต่อเวลาอัตโนมัติ (ต้องตรงกับ c_window / c_extend / c_max ใน submit_bid() — 24_extend_cap.sql) ----------
+// ---------- ต่อเวลาอัตโนมัติ (ต้องตรงกับ c_window / c_extend / c_rounds ใน submit_bid() — 25_extend_max.sql) ----------
 export const LAST_MINUTES = 1
 export const EXTEND_MINUTES = 5
-export const MAX_MINUTES = 60          // ต่อเวลาได้ไม่เกินกี่นาทีนับจากเวลาเปิดรับ
-export function extendNote(opensAt, closesAt) {
-  const cap = new Date(opensAt || Date.now()).getTime() + MAX_MINUTES * MIN
-  if (closesAt && new Date(closesAt).getTime() >= cap)
-    return `ปิดรับ ${stamp(closesAt)} แน่นอน ไม่มีการต่อเวลา (ต่อเวลาได้ไม่เกิน ${MAX_MINUTES} นาทีจากเวลาเปิดรับ)`
-  return `มีคนเสนอราคาใน ${LAST_MINUTES} นาทีสุดท้าย ระบบต่อเวลาให้อีก ${EXTEND_MINUTES} นาที จนไม่มีใครสู้ แต่ปิดรับไม่เกิน ${stamp(cap)} (${MAX_MINUTES} นาทีจากเวลาเปิดรับ)`
+export const MAX_ROUNDS = 12           // 12 รอบ × 5 นาที = ต่อรวมกันได้ไม่เกิน 60 นาทีหลังเวลาปิดที่ตั้งไว้
+export function extendNote(closesAt, used = 0) {
+  const left = Math.max(0, MAX_ROUNDS - used), max = MAX_ROUNDS * EXTEND_MINUTES
+  if (!left) return `ต่อเวลาครบ ${max} นาทีแล้ว ปิดรับ ${stamp(closesAt)} แน่นอน`
+  const at = closesAt ? new Date(closesAt).getTime() : NaN
+  const latest = Number.isFinite(at) ? ` ปิดช้าสุด ${stamp(at + left * EXTEND_MINUTES * MIN)}` : ''
+  return `มีคนเสนอราคาใน ${LAST_MINUTES} นาทีสุดท้าย ระบบต่อเวลาให้อีก ${EXTEND_MINUTES} นาที จนไม่มีใครสู้ รวมไม่เกิน ${max} นาทีหลังเวลาปิดที่ตั้งไว้${latest}`
 }
 
 export const bidTotal = b => Number(b.total) || 0

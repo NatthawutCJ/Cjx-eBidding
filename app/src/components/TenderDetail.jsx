@@ -122,7 +122,7 @@ export default function TenderDetail({ id, profile, onBack }) {
           <span className="dim">เปิดรับ {stamp(t.opens_at)}</span>
           <span className="dim">ปิดรับ {stamp(t.closes_at)}</span>
           {t.extend_count > 0 && <span className="chip warn">ต่อเวลาแล้ว {t.extend_count} ครั้ง</span>}
-          {st === 'live' && <span className="dim" style={{ maxWidth: '19rem' }}>{extendNote(t.opens_at, t.closes_at)}</span>}
+          {st === 'live' && <span className="dim" style={{ maxWidth: '19rem' }}>{extendNote(t.closes_at, t.extend_count)}</span>}
         </div>
       </div>
 
