@@ -7,6 +7,7 @@ import { baht, num, stamp, statusOf, canSeePrices, clock, cdText, docsDueAt, DOC
 import { ICON, TypeChip, StatusChip, Countdown, DocList, Req, toast } from './bits'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { useState as useLocalState } from 'react'
+import ItemPrices from './ItemPrices'
 import Board from './Board.jsx'
 import BidForm from './BidForm.jsx'
 
@@ -184,6 +185,7 @@ export default function TenderDetail({ id, profile, onBack }) {
           )}
 
           {!isBuyer && <BidForm t={t} profile={profile} onDone={load} />}
+          {!isBuyer && <ItemPrices t={t} profile={profile} />}
           {!isBuyer && <LaterDocs t={t} profile={profile} onDone={load} />}
 
           {isBuyer && canSee && bids.length > 0 && (

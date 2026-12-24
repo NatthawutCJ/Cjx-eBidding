@@ -47,3 +47,14 @@ export const EXTEND_MINUTES = 5
 export const EXTEND_NOTE = `มีคนเสนอราคาใน ${LAST_MINUTES} นาทีสุดท้าย ระบบต่อเวลาให้อีก ${EXTEND_MINUTES} นาที จนไม่มีใครสู้แล้วจึงปิด`
 
 export const bidTotal = b => Number(b.total) || 0
+
+// ---------- ราคารายรายการ: ของฉันเทียบกับคู่แข่งที่ต่ำสุดในรายการนั้น ----------
+// ใช้เฉพาะตอนที่เห็นราคากันได้ (canSeePrices) — งานปิดราคา RLS ไม่ส่งใบของรายอื่นมาอยู่แล้ว
+const unitPrice = (bid, itemId) =>
+  Number((bid?.bid_lines || []).find(l => l.item_id === itemId)?.unit_price) || 0
+export function itemStanding(t, supplierId, itemId) {
+  const mine = unitPrice(t.bids.find(b => b.supplier_id === supplierId), itemId)
+  const rivals = t.bids.filter(b => b.supplier_id !== supplierId)
+    .map(b => unitPrice(b, itemId)).filter(p => p > 0)
+  return { mine, rival: rivals.length ? Math.min(...rivals) : 0 }
+}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { baht, baht2, num, kb, ext, statusOf, stamp, SPEC_NOTE } from '../lib/format'
+import { baht, baht2, num, kb, ext, statusOf, stamp, SPEC_NOTE, itemStanding } from '../lib/format'
 import { submitBid, uploadBidFiles } from '../lib/api'
 import { TypeChip, StatusChip, DocList, Req, Countdown, toast, ICON } from './bits'
 import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
@@ -159,6 +159,7 @@ export default function BidForm({ t, profile, onDone }) {
                       <input type="number" step="0.01" min="0" inputMode="decimal" className="num"
                              value={lines[it.id] ?? ''} disabled={locked} placeholder="0.00" required
                              onChange={e => setLines({ ...lines, [it.id]: e.target.value })} />
+                      {!isSealed && t.items.length > 1 && <RivalHint price={p} rival={itemStanding(t, profile.supplier_id, it.id).rival} />}
                     </td>
                     <td className="r mono">{p ? baht2(p * Number(it.qty)) : '—'}</td>
                   </tr>
@@ -268,5 +269,19 @@ export default function BidForm({ t, profile, onDone }) {
         </footer>
       )}
     </form>
+  )
+}
+
+// ใต้ช่องกรอก: ราคาที่กำลังพิมพ์ (ยังไม่ส่ง) เทียบกับคู่แข่งที่ต่ำสุดในรายการนี้
+function RivalHint({ price, rival }) {
+  if (!rival) return null
+  const diff = Math.round((price - rival) * 100) / 100
+  return (
+    <span className="dim" style={{ display: 'block', marginTop: '.25rem' }}>
+      คู่แข่งต่ำสุด {baht2(rival)}
+      {price > 0 && <b style={{ display: 'block', fontWeight: 600, color: diff < 0 ? 'var(--good)' : 'var(--warn)' }}>
+        {diff < 0 ? `ต่ำกว่า ${baht2(-diff)}` : diff > 0 ? `สูงกว่า ${baht2(diff)}` : 'เท่ากัน'}
+      </b>}
+    </span>
   )
 }
